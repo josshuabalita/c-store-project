@@ -50,6 +50,21 @@ The six figures from the real run (36,072,396 trips). The PNG files are in [resu
 - That all four configurations gave identical answers.
 - Anything that disagrees with the paper, with an explanation. That is a good result too.
 
+## The four queries
+
+Same four questions on every setup. Money is in cents and distance is in hundredths of a mile.
+
+| Query | The question | Columns it reads |
+|---|---|---|
+| Q1 | For each payment type, the number of trips and the total fare | payment_type, fare |
+| Q2 | The number of trips for vendor 1 in the first 30 days of the data | vendor, pickup_day |
+| Q3 | For payment type 1 trips with more than 2 passengers, the total tip and the number of trips | payment_type, passenger_count, tip |
+| Q4 | For each pickup day, the total distance | pickup_day, distance |
+
+Vendor, payment_type and pickup_day are sorted, so they have long repeats and compress well. Passenger count, fare,
+tip and distance have no repeats, so they stay uncompressed. That is why Q4, Q1 and Q2 gain the most from running
+directly on compressed data (17x, 5x and 5x faster than eager), and Q3 gains the least (1.5x).
+
 ## Paper numbers (section 6.2, runs of 1,000)
 
 Speedup of direct execution over eager decompression: RLE about 3.3x, bit-vector about 10.3x, dictionary about 3.9x
