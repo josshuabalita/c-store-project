@@ -35,6 +35,14 @@ shrunk columns used as they are. All four must give the same answer. If they don
 
 ![Experiment configurations](images/experiment-configurations.png)
 
+## 5. How a full run goes
+
+The whole program in six numbered steps, using plain names. The benchmark saves each column as a file. Then for every query it
+asks one setup to run it, and that setup opens only the columns it needs, does the work, and hands back the answer and
+how many bytes it read. At the end it checks that all four setups agree before saving anything.
+
+![How a full run goes](images/how-a-run-goes.png)
+
 ## See also
 
 - [README](../README.md) for what is built and how to run it
