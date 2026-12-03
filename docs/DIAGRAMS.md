@@ -26,15 +26,15 @@ is allowed.
 
 ## 3. System architecture
 
-The big picture in four steps. Not every part is built yet. See the README for what is done and
-[OWNERSHIP.md](OWNERSHIP.md) for who builds the rest.
+The big picture in four steps. Not every part is built yet. See the [README](../README.md) for what is done and
+who builds the rest.
 
 ![System architecture](images/system-architecture.png)
 
 ## 4. The experiment
 
 Four configurations over the same sorted data. If answers differ, the timings mean nothing. Setups 3 and 4 use
-whichever encoders we manage to build (see the extras in [OWNERSHIP.md](OWNERSHIP.md)).
+whichever encoders we manage to build.
 
 ![Experiment configurations](images/experiment-configurations.png)
 
@@ -54,5 +54,4 @@ whichever encoders we manage to build (see the extras in [OWNERSHIP.md](OWNERSHI
 ## See also
 
 - [README](../README.md) for status and run steps.
-- [DEVELOPING.md](DEVELOPING.md) for the code behind the block flow.
 - [REPORT_GUIDE.md](REPORT_GUIDE.md): reuse these pictures in the report.

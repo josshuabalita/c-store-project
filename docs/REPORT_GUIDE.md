@@ -2,7 +2,7 @@
 
 4 to 5 pages. Check with the instructor whether it is one report per person or one per group.
 
-The report covers what we actually built. [OWNERSHIP.md](OWNERSHIP.md) lists what is a must-have and what is an extra.
+The report covers what we actually built. The [README](../README.md) lists what is done and what is still to do.
 If dictionary or bit-vector is not built, say so and compare only RLE and uncompressed against the row store.
 
 | # | Section | Pages | Content |
@@ -104,11 +104,10 @@ about 30-38x faster than eager decompression at runs of 1,000, and about 1x when
 
 ## Who writes what
 
-- Everyone: section 1, their own summary of the paper.
-- Josshua: sections 2 to 5, from the work assigned in [OWNERSHIP.md](OWNERSHIP.md).
-- Logan: the file format part of section 2, and a final read-through of the whole report and README.
+- Logan writes the final report.
+- Everyone sends Logan their own section 1, a summary of the paper in their own words.
+- Josshua answers questions about the code and the results.
 
 ## See also
 
-- [README](../README.md) for status and run steps.
-- [DEVELOPING.md](DEVELOPING.md) for how the code fits together.
+- [README](../README.md) for status, run steps and a short "How the code fits together" for section 2.
