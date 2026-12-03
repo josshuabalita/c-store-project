@@ -22,7 +22,7 @@ Pictures of how a query runs are in [docs/DIAGRAMS.md](docs/DIAGRAMS.md). Start 
 |---|---|
 | Block interface, RLE and uncompressed encoders | `src/ColumnStore.Core/Compression/` |
 | Sum, count, scan, GROUP BY | `src/ColumnStore.Core/Operators/` |
-| Bytes-read counter | `src/ColumnStore.Core/Storage/` |
+| Column files on disk (writer, reader, bytes-read counter, cold reads) | `src/ColumnStore.Core/Storage/` |
 | Row store | `src/ColumnStore.Core/RowStore/` |
 | The four configurations (Q1 to Q4) | `src/ColumnStore.Core/Queries/` |
 | Benchmark driver | `src/ColumnStore.Bench/` |
@@ -36,7 +36,7 @@ compressed columns operating directly. All four must give the same answers.
 
 | Who | Task | Status |
 |---|---|---|
-| Josshua | Everything above, then column files on disk (`Storage/ColumnWriter.cs`, `ColumnReader.cs`) | Done, files in progress |
+| Josshua | Everything above, including the column files, cold-cache timings and the sorted vs random comparison | Done |
 | Logan | The final report | To do |
 | Cole | Dictionary encoder (`Compression/DictionaryEncoder.cs`, `DictionaryBlock.cs`) | To do |
 | Ryan | Bit-vector encoder (`Compression/BitVector*.cs`, `BitstringPositionList.cs`, `Operators/BitVectorFilter.cs`) | To do |
@@ -55,9 +55,10 @@ Needs the .NET 8 SDK or newer. To run on the real taxi data:
 
 ```powershell
 python python/prep_taxi.py data/raw data/trips.csv               # needs pandas and pyarrow
-dotnet run -c Release --project src/ColumnStore.Bench -- trips data/trips.csv
+dotnet run -c Release --project src/ColumnStore.Bench -- trips data/trips.csv       # Q1-Q4, warm and cold
+dotnet run -c Release --project src/ColumnStore.Bench -- sortorder data/trips.csv    # sorted vs random order
 dotnet run -c Release --project src/ColumnStore.Bench -- sensitivity
-python python/plot_results.py                                    # five figures in results/figures
+python python/plot_results.py                                    # six figures in results/figures
 ```
 
 Data and results are never committed.
