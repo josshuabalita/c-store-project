@@ -54,7 +54,7 @@ In database words these are `GROUP BY` with `COUNT` and `SUM` (Q1, Q4) and `WHER
 | Who | Task | Status |
 |---|---|---|
 | Josshua | Everything above, the cold-cache timings and the sorted vs random comparison | Done |
-| Logan | Column files on disk (`Storage/ColumnWriter.cs`, `ColumnReader.cs`), The final report | Partially Done |
+| Logan | Column files on disk (`Storage/ColumnWriter.cs`, `ColumnReader.cs`) and the final report | Partially Done |
 | Cole | Dictionary encoder (`Compression/DictionaryEncoder.cs`, `DictionaryBlock.cs`) | To do |
 | Ryan | Bit-vector encoder (`Compression/BitVector*.cs`, `BitstringPositionList.cs`, `Operators/BitVectorFilter.cs`) | To do |
 
@@ -70,8 +70,12 @@ dotnet test
 dotnet run -c Release --project src/ColumnStore.Bench -- demo
 ```
 
-The demo explains each step in plain words. It uses made-up trips by default. Add `--data data/trips.csv` to use a sample
-of the real taxi trips, and `--pause` to wait for Enter after each step, which is handy when presenting. For the real taxi data (needs python with pandas and pyarrow):
+The demo explains each step in plain words. By default it uses made-up trips. Two options:
+
+- `--data data/trips.csv` uses a sample of the real taxi trips.
+- `--pause` waits for Enter after each step, which is handy when presenting.
+
+To get the real taxi data and run the full benchmark (needs python with pandas and pyarrow):
 
 ```powershell
 python python/prep_taxi.py data/raw data/trips.csv
