@@ -1,28 +1,34 @@
 # Developer notes
 
-## Core design
+## How it fits together
 
-- Every column is `int32`: money in cents, dates as days since the epoch, categories as ids.
-- A column is stored in chunks. `IColumnEncoder.Encode` turns a chunk into bytes and `ReadBlocks` turns bytes back
-  into `ICompressionBlock`s.
-- A block reports `IsOneValue`, `IsValueSorted` and `IsPosContiguous`. Operators use them to skip decompression
-  (a SUM over a one-value block is `Size * StartValue`) and otherwise call `AsArray` or `Iterate`.
-- Each operator has an **eager** mode (decompress, then compute) and a **direct** mode (use block properties).
-  Both must return the same answer.
+- Every column is an `int32`. Money is in cents, dates are days since 1970, categories are ids.
+- A column is stored in chunks. `IColumnEncoder.Encode` turns a chunk into bytes, and `ReadBlocks` turns the bytes
+  back into `ICompressionBlock`s.
+- A block says whether it is one value, sorted, and contiguous. Operators use that to skip decompression. For example
+  a SUM over a one-value block is `Size * StartValue`. Otherwise they call `AsArray` or `Iterate`.
+- Each operator has two modes: eager (decompress, then compute) and direct (use the block properties). Both must give
+  the same answer.
 
 ## Adding an encoder
 
-1. Implement `IColumnEncoder` and `ICompressionBlock` in `src/ColumnStore.Core/Compression/`. Follow the paper:
-   an RLE run is one block, and a bit-vector's bitstring for one value is one non-contiguous block.
-2. Add `public sealed class XyzEncoderContractTests : EncoderContractTests` in `tests/ColumnStore.Tests/` and
-   return your encoder from `CreateEncoder`. Ten datasets and eight checks then run automatically: round trip,
-   every position covered once, truthful block properties, determinism, start offsets, corrupt input, and
-   eager-equals-direct aggregates.
-3. Add tests for your encoder's own format and shortcuts. Use a spy block to prove a shortcut avoids decompression
-   (see `RleEncoderTests.SumDirect_OnOneValueBlock_NeverDecompresses`).
+Only the extras in [OWNERSHIP.md](OWNERSHIP.md) need this (dictionary and bit-vector). The block flow is drawn in
+[DIAGRAMS.md](DIAGRAMS.md).
+
+1. Write your encoder and block in `src/ColumnStore.Core/Compression/`. Look at `RleEncoder` for an example.
+2. In `tests/ColumnStore.Tests/` add `public sealed class XyzEncoderContractTests : EncoderContractTests` and return
+   your encoder from `CreateEncoder`. That runs the shared checks for free.
+3. Add tests for your own format and shortcuts. `RleEncoderTests.SumDirect_OnOneValueBlock_NeverDecompresses` shows
+   how to check that a shortcut really skips decompression.
 4. Run `.\scripts\check.ps1`.
 
-## CI gates
+## Checks
 
-Format check, build with warnings as errors, tests, and at least 85% line coverage on `ColumnStore.Core`.
-The same steps run locally with `.\scripts\check.ps1` and on GitHub for every push and pull request.
+`check.ps1` runs the format check, a build with warnings as errors, the tests, and a coverage check (85% on
+`ColumnStore.Core`). GitHub runs the same thing on every push and pull request.
+
+## See also
+
+- [README](../README.md) for the build and run steps.
+- [OWNERSHIP.md](OWNERSHIP.md) for who owns which files, and which interfaces are shared and frozen.
+- [REPORT_GUIDE.md](REPORT_GUIDE.md) for what the report must say about the implementation.

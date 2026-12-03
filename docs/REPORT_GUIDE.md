@@ -1,38 +1,48 @@
-# Final report guide
+# Report guide
 
-The report is **4 to 5 pages** and must contain these six items. Check with the instructor whether each student writes
-their own report or the group submits one; the outline below works either way, because every section lists the
-material each role contributes.
+4 to 5 pages. Check with the instructor whether it is one report per person or one per group.
 
-| # | Section | Pages | Who supplies what |
+The report covers what we actually built. [OWNERSHIP.md](OWNERSHIP.md) lists what is a must-have and what is an extra.
+If dictionary or bit-vector is not built, say so and compare only RLE and uncompressed against the row store.
+
+| # | Section | Pages | Content |
 |---|---|---|---|
-| 1 | **Summary** of the strategy in your own words | 0.5 | Everyone writes their own. Cover: row vs column store, compression, running queries on compressed data, the block properties |
-| 2 | **Implementation details** | 1.25 | A: file format and bytes-read. B: bit-vector and filters. C: dictionary and GROUP BY. D: row store, data prep, benchmark driver. One diagram of the block interface |
-| 3 | **Evaluation strategy** | 0.5 | D: four configurations, Q1 to Q4, metrics, dataset, sensitivity tests, cold vs warm cache method |
-| 4 | **Results and analysis** | 1.5 | D: figures. B and C: analysis of their queries. Compare with the paper's 3x, 4x and 10x claims |
-| 5 | **Conclusions** | 0.5 | Everyone. What held up, what did not, and why |
-| 6 | **Code** | n/a | Submit the repository (tag a release before Dec 4). README must say how to build and run |
+| 1 | Summary | 0.5 | Your own words: row vs column store, compression, running queries on compressed data, block properties |
+| 2 | Implementation | 1.25 | File format, encoders, filters, GROUP BY, row store, benchmark driver, plus the block diagram (reuse the pictures in [DIAGRAMS.md](DIAGRAMS.md)) |
+| 3 | Evaluation strategy | 0.5 | Four configurations, Q1-Q4, metrics, dataset, cold vs warm cache |
+| 4 | Results and analysis | 1.5 | Figures, and a comparison with the paper's 3x, 4x and 10x |
+| 5 | Conclusions | 0.5 | What held up, what didn't, and why |
+| 6 | Code | - | The repo, tagged before Dec 4, with build and run steps in the README |
 
-## Figures to produce (role D, by Nov 27)
+## Figures
 
-1. Storage size per column and per scheme (MB and compression ratio).
+1. Storage size per column and scheme.
 2. Bytes read per query, four configurations.
-3. Query time per query, four configurations, cold and warm.
-4. Speedup of "operate on compressed" over "eager decompression", per scheme.
-5. Sensitivity: best scheme as run length (1 to 1,000) and distinct values (2 to 100,000) change. Compare with the
-   paper's decision tree.
+3. Query time per query, cold and warm.
+4. Speedup of "operate on compressed" over "eager decompression".
+5. Best scheme as run length (1 to 1,000) and distinct values (2 to 100,000) change.
 
-## Facts you must report
+## Things to state
 
-- Exact row count and months loaded, and the cleaning rules.
-- Machine: CPU, RAM, disk, OS, .NET version.
-- Query time is the median of 5 runs. State how the cold cache was produced.
-- All four configurations returned identical answers (the equivalence test).
-- Anything that disagrees with the paper. Disagreement with an explanation is a good result.
+- Row count, months loaded, cleaning rules.
+- CPU, RAM, disk, OS, .NET version.
+- Time is the median of 5 runs. Say how the cold cache was made.
+- That all four configurations gave identical answers.
+- Anything that disagrees with the paper, with an explanation. That is a good result too.
 
-## Paper numbers to compare against
+## Paper numbers (section 6.2, runs of 1,000)
 
-On sorted runs of 1,000 (Abadi et al., section 6.2), speedup of direct execution over eager decompression:
-RLE about 3.3x, bit-vector about 10.3x, dictionary about 3.9x for group-by-self and 1.1x otherwise.
-Best scheme by data: runs and low cardinality gives RLE; no runs gives dictionary; bit-vector only below roughly
-50 distinct values.
+Speedup of direct execution over eager decompression: RLE about 3.3x, bit-vector about 10.3x, dictionary about 3.9x
+for group-by-self and 1.1x otherwise. Runs and few values favour RLE, no runs favours dictionary, and bit-vector only
+wins under about 50 distinct values.
+
+## Who writes what
+
+- Everyone: section 1, their own summary of the paper.
+- Josshua: sections 2 to 5, from the work assigned in [OWNERSHIP.md](OWNERSHIP.md).
+- Logan: the file format part of section 2, and a final read-through of the whole report and README.
+
+## See also
+
+- [README](../README.md) for status and run steps.
+- [DEVELOPING.md](DEVELOPING.md) for how the code fits together.
