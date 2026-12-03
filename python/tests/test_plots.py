@@ -12,10 +12,16 @@ import plot_results
 CONFIGS = plot_results.CONFIGS
 
 
-def write_results(folder, queries=True, sizes=True, sensitivity=True):
+def write_results(folder, queries=True, sizes=True, sensitivity=True, sortorder=False, cold=False):
     if queries:
-        rows = [(c, q, 1000 * (i + 1), 2.0 + i, 1.0 + i) for q in ["Q1", "Q2", "Q3", "Q4"] for i, c in enumerate(CONFIGS)]
-        pd.DataFrame(rows, columns=["configuration", "query", "bytes_read", "first_run_ms", "median_ms"]).to_csv(folder / "queries.csv", index=False)
+        rows = [(c, q, 1000 * (i + 1), 2.0 + i, 1.0 + i, 5.0 + i if cold else None) for q in ["Q1", "Q2", "Q3", "Q4"] for i, c in enumerate(CONFIGS)]
+        frame = pd.DataFrame(rows, columns=["configuration", "query", "bytes_read", "first_run_ms", "median_ms", "cold_ms"])
+        frame.to_csv(folder / "queries.csv", index=False)
+    if sortorder:
+        rows = [(o, "Columns, compressed, direct", q, 1000, 1.0 if o == "sorted" else 4.0) for o in ("sorted", "shuffled") for q in ["Q1", "Q2", "Q3", "Q4"]]
+        pd.DataFrame(rows, columns=["ordering", "configuration", "query", "bytes_read", "median_ms"]).to_csv(folder / "sortorder.csv", index=False)
+        rows = [(o, c, e, 100 if (e == "rle" and o == "sorted") else 3000) for o in ("sorted", "shuffled") for c in ("vendor", "fare") for e in ("uncompressed", "rle")]
+        pd.DataFrame(rows, columns=["ordering", "column", "encoding", "bytes"]).to_csv(folder / "sortorder_sizes.csv", index=False)
     if sizes:
         rows = [("all columns", "row store", 9_000_000)]
         for column in ["vendor", "payment_type", "fare"]:
@@ -42,7 +48,7 @@ class PlotTests(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def test_draws_all_five_figures(self):
+    def test_draws_the_five_main_figures(self):
         write_results(self.folder)
 
         plot_results.main(self.folder)
@@ -53,6 +59,20 @@ class PlotTests(unittest.TestCase):
             ["fig1_storage_size.png", "fig2_bytes_read.png", "fig3_query_time.png", "fig4_speedup.png", "fig5_best_scheme.png"],
         )
         self.assertTrue(all(p.stat().st_size > 1000 for p in (self.folder / "figures").glob("*.png")))
+
+    def test_draws_the_sort_order_figure_when_its_csvs_exist(self):
+        write_results(self.folder, sortorder=True)
+
+        plot_results.main(self.folder)
+
+        self.assertTrue((self.folder / "figures" / "fig6_sort_order.png").stat().st_size > 1000)
+
+    def test_query_time_figure_uses_cold_times_when_present(self):
+        write_results(self.folder, cold=True)
+
+        plot_results.main(self.folder)
+
+        self.assertTrue((self.folder / "figures" / "fig3_query_time.png").stat().st_size > 1000)
 
     def test_skips_figures_whose_csv_is_missing(self):
         write_results(self.folder, sizes=False, sensitivity=False)

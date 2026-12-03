@@ -1,9 +1,9 @@
-"""Draws the five report figures from the benchmark CSVs.
+"""Draws the six report figures from the benchmark CSVs.
 
 Usage: python python/plot_results.py [RESULTS_DIR]
 
-Reads queries.csv, sizes.csv and sensitivity.csv from RESULTS_DIR (default results) and writes PNGs to RESULTS_DIR/figures.
-A figure is skipped if the CSV it needs is missing.
+Reads queries.csv, sizes.csv, sensitivity.csv, sortorder.csv and sortorder_sizes.csv from RESULTS_DIR (default results)
+and writes PNGs to RESULTS_DIR/figures. A figure is skipped if the CSV it needs is missing.
 """
 
 import sys
@@ -85,15 +85,16 @@ def fig2_bytes(queries, out):
 
 def fig3_time(queries, out):
     table = queries.pivot(index="query", columns="configuration", values="median_ms")
-    first = queries.pivot(index="query", columns="configuration", values="first_run_ms")
+    has_cold = "cold_ms" in queries and queries["cold_ms"].notna().any()
+    dots = queries.pivot(index="query", columns="configuration", values="cold_ms" if has_cold else "first_run_ms")
     fig, ax = plt.subplots(figsize=SIZE)
     grouped_bars(ax, table, list(table.index), CONFIGS, COLORS)
     width = 0.8 / len(CONFIGS)
     for i, name in enumerate(CONFIGS):
         xs = np.arange(len(table.index)) + (i - (len(CONFIGS) - 1) / 2) * width
-        ax.scatter(xs, first[name].reindex(table.index), color="black", s=10, zorder=3, label="first run" if i == 0 else None)
+        ax.scatter(xs, dots[name].reindex(table.index), color="black", s=10, zorder=3, label=("cold cache" if has_cold else "first run") if i == 0 else None)
     ax.set_ylabel("Time (ms, median of warm runs)")
-    ax.set_title("Figure 3. Query time (dots: first run)")
+    ax.set_title(f"Figure 3. Query time (dots: {'cold cache' if has_cold else 'first run'})")
     legend_below(ax)
     return save(fig, out, "fig3_query_time.png")
 
@@ -143,6 +144,29 @@ def fig5_best_scheme(sens, out):
     return save(fig, out, "fig5_best_scheme.png")
 
 
+SORT_COLORS = {"sorted": "#54A24B", "shuffled": "#E45756"}
+
+
+def fig6_sort_order(queries, sizes, out):
+    orders = ["sorted", "shuffled"]
+    rle = sizes[sizes["encoding"] == "rle"].pivot(index="column", columns="ordering", values="bytes") / 1e6
+    columns = list(dict.fromkeys(sizes["column"]))
+    direct = queries[queries["configuration"] == "Columns, compressed, direct"]
+    times = direct.pivot(index="query", columns="ordering", values="median_ms")
+    fig, (left, right) = plt.subplots(1, 2, figsize=SIZE)
+    grouped_bars(left, rle, columns, orders, [SORT_COLORS[o] for o in orders])
+    left.set_yscale("log")
+    left.set_ylabel("RLE size (MB, log scale)")
+    left.set_title("Storage size", fontsize=9)
+    plt.setp(left.get_xticklabels(), rotation=45, ha="right", fontsize=7)
+    legend_below(left, gap=0.45)
+    grouped_bars(right, times, list(times.index), orders, [SORT_COLORS[o] for o in orders])
+    right.set_ylabel("Time (ms, median)")
+    right.set_title("Query time, compressed direct", fontsize=9)
+    fig.suptitle("Figure 6. Sorted vs random row order", fontsize=10)
+    return save(fig, out, "fig6_sort_order.png")
+
+
 def main(results):
     results = Path(results)
     out = results / "figures"
@@ -154,6 +178,11 @@ def main(results):
             continue
         data = pd.read_csv(path)
         written += [draw(data, out) for draw in drawers]
+    order_queries, order_sizes = results / "sortorder.csv", results / "sortorder_sizes.csv"
+    if order_queries.exists() and order_sizes.exists():
+        written.append(fig6_sort_order(pd.read_csv(order_queries), pd.read_csv(order_sizes), out))
+    else:
+        print("skipped figure 6, missing sortorder.csv or sortorder_sizes.csv")
     for path in written:
         print(f"wrote {path}")
 
