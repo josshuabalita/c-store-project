@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ColumnStore.Core\ColumnStore.Core.csproj" />
+    <ProjectReference Include="..\..\src\ColumnStore.Bench\ColumnStore.Bench.csproj" />
   </ItemGroup>
 
 </Project>
