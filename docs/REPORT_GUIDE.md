@@ -1,18 +1,18 @@
 # Report guide
 
-4 to 5 pages. Check with the instructor whether it is one report per person or one per group.
+The report is 4 to 5 pages.
 
-The report covers what we actually built. The [README](../README.md) lists what is done and what is still to do.
-If dictionary or bit-vector is not built, say so and compare only RLE and uncompressed against the row store.
+Write about what we actually built. The [README](../README.md) says what is done. If dictionary or bit-vector is not
+built, say so, and compare only RLE and uncompressed against the row store.
 
 | # | Section | Pages | Content |
 |---|---|---|---|
-| 1 | Summary | 0.5 | Your own words: row vs column store, compression, running queries on compressed data, block properties |
-| 2 | Implementation | 1.25 | File format, encoders, filters, GROUP BY, row store, benchmark driver, plus the block diagram (reuse the pictures in [DIAGRAMS.md](DIAGRAMS.md)) |
+| 1 | Summary | 0.5 | In your own words: row vs column store, compression, running queries on compressed data, block properties |
+| 2 | Implementation | 1.25 | File format, encoders, filters, GROUP BY, row store, benchmark, and the pictures from [DIAGRAMS.md](DIAGRAMS.md) |
 | 3 | Evaluation strategy | 0.5 | Four configurations, Q1-Q4, metrics, dataset, cold vs warm cache |
-| 4 | Results and analysis | 1.5 | Figures, and a comparison with the paper's 3x, 4x and 10x |
+| 4 | Results and analysis | 1.5 | Figures, and a comparison with the paper's numbers |
 | 5 | Conclusions | 0.5 | What held up, what didn't, and why |
-| 6 | Code | - | The repo, tagged before Dec 4, with build and run steps in the README |
+| 6 | Code | - | The repo. Build and run steps are in the README |
 
 ## Figures
 
@@ -58,8 +58,7 @@ wins under about 50 distinct values.
 
 ## Our results
 
-Copy these into sections 3 and 4. The raw files are in [results](results): `queries.csv`, `sizes.csv`,
-`sensitivity.csv`, `sortorder.csv` and `sortorder_sizes.csv`, and the six figures are in
+Use these for sections 3 and 4. The csv files are in [results](results) and the figures are in
 [results/figures](results/figures).
 
 **Setup**
@@ -129,7 +128,7 @@ identical answers.
 
 Sorting is what makes RLE work. With random order each run is about one row, so RLE is bigger than the plain column.
 
-**What to say honestly**
+**Things to say plainly**
 
 - Direct beats eager by 1.5x to 17x. The paper reports about 3.3x for RLE. Ours is bigger on Q4 because our eager
   baseline is slow, since it decompresses everything into arrays.
