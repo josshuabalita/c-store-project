@@ -11,7 +11,7 @@ public static class GroupBy
     public static SortedDictionary<int, long> CountEager(IEnumerable<ICompressionBlock> keys)
     {
         var result = new SortedDictionary<int, long>();
-        foreach (var key in Decompress(keys))
+        foreach (var key in BlockData.Decompress(keys))
         {
             Add(result, key, 1);
         }
@@ -43,8 +43,8 @@ public static class GroupBy
         IEnumerable<ICompressionBlock> keys,
         IEnumerable<ICompressionBlock> values)
     {
-        var keyArray = Decompress(keys);
-        var valueArray = Decompress(values);
+        var keyArray = BlockData.Decompress(keys);
+        var valueArray = BlockData.Decompress(values);
         if (keyArray.Length != valueArray.Length)
         {
             throw new ArgumentException("Key and value columns have different row counts.");
@@ -85,24 +85,6 @@ public static class GroupBy
     private static void Add(SortedDictionary<int, long> result, int key, long amount)
     {
         result[key] = result.GetValueOrDefault(key) + amount;
-    }
-
-    private static int[] Decompress(IEnumerable<ICompressionBlock> blocks)
-    {
-        var list = blocks.ToList();
-        var rows = list.Count == 0 ? 0 : list.Max(b => b.EndPosition) + 1;
-        var result = new int[rows];
-        foreach (var block in list)
-        {
-            var positions = block.GetPositions();
-            var data = block.AsArray();
-            for (var i = 0; i < data.Length; i++)
-            {
-                result[positions[i]] = data[i];
-            }
-        }
-
-        return result;
     }
 
     private sealed class ValueCursor(IEnumerable<ICompressionBlock> values)
