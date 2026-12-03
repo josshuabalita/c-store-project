@@ -14,8 +14,8 @@ faster than a row store.**
 | Dec 8 | Demo |
 
 **Built:** the block interface, RLE and uncompressed encoders, sum, count, scan, GROUP BY, bytes-read counter, row
-store, the four configurations, data prep, synthetic data, benchmark driver.
-**Still to build:** column files on disk, plots, the real-data run and the report. Dictionary and bit-vector are extras.
+store, the four configurations, data prep, synthetic data, benchmark driver, plots.
+**Still to build:** column files on disk, the real-data run and the report. Dictionary and bit-vector are extras.
 
 To see how the pieces fit, start with the pictures in [docs/DIAGRAMS.md](docs/DIAGRAMS.md).
 
@@ -25,7 +25,7 @@ Each file has one owner, see [docs/OWNERSHIP.md](docs/OWNERSHIP.md).
 
 | Owner | Builds | Priority |
 |---|---|---|
-| Josshua | Bytes-read counter, scan, GROUP BY, row store, four configurations, data prep, benchmark driver (done). Plots | Must have |
+| Josshua | Bytes-read counter, scan, GROUP BY, row store, four configurations, data prep, benchmark driver, plots (done) | Must have |
 | Logan | Column file writer and reader, then the final documentation | Must have |
 | Cole | Dictionary encoder | Extra |
 | Ryan | Bit-vector encoder and filter | Extra |

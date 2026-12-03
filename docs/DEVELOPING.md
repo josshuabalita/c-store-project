@@ -35,6 +35,15 @@ python python/make_synthetic.py 1000000 100 50 data/syn.csv  # rows, distinct va
 python -m unittest discover -s python/tests
 ```
 
+The benchmark writes `queries.csv`, `sizes.csv` and `sensitivity.csv` to `results/`, and `python python/plot_results.py`
+turns them into the five report figures in `results/figures/`.
+
+```powershell
+dotnet run -c Release --project src/ColumnStore.Bench -- trips data/trips.csv
+dotnet run -c Release --project src/ColumnStore.Bench -- sensitivity
+python python/plot_results.py
+```
+
 Data and CSVs are never committed (see `.gitignore`).
 
 ## Checks
