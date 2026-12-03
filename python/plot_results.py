@@ -153,16 +153,16 @@ def fig6_sort_order(queries, sizes, out):
     columns = list(dict.fromkeys(sizes["column"]))
     direct = queries[queries["configuration"] == "Columns, compressed, direct"]
     times = direct.pivot(index="query", columns="ordering", values="median_ms")
-    fig, (left, right) = plt.subplots(1, 2, figsize=SIZE)
+    fig, (left, right) = plt.subplots(1, 2, figsize=(SIZE[0], 3.6))
     grouped_bars(left, rle, columns, orders, [SORT_COLORS[o] for o in orders])
     left.set_yscale("log")
     left.set_ylabel("RLE size (MB, log scale)")
     left.set_title("Storage size", fontsize=9)
     plt.setp(left.get_xticklabels(), rotation=45, ha="right", fontsize=7)
-    legend_below(left, gap=0.45)
     grouped_bars(right, times, list(times.index), orders, [SORT_COLORS[o] for o in orders])
     right.set_ylabel("Time (ms, median)")
     right.set_title("Query time, compressed direct", fontsize=9)
+    right.legend(loc="upper left", fontsize=8, frameon=False)
     fig.suptitle("Figure 6. Sorted vs random row order", fontsize=10)
     return save(fig, out, "fig6_sort_order.png")
 
