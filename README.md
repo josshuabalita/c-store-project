@@ -36,7 +36,8 @@ compressed columns operating directly. All four must give the same answers.
 
 | Who | Task | Status |
 |---|---|---|
-| Josshua | Everything above, including the column files, cold-cache timings and the sorted vs random comparison | Done |
+| Josshua | Everything above, the cold-cache timings and the sorted vs random comparison | Done |
+| Josshua and Logan | Column files on disk (`Storage/ColumnWriter.cs`, `ColumnReader.cs`) | Done |
 | Logan | The final report | To do |
 | Cole | Dictionary encoder (`Compression/DictionaryEncoder.cs`, `DictionaryBlock.cs`) | To do |
 | Ryan | Bit-vector encoder (`Compression/BitVector*.cs`, `BitstringPositionList.cs`, `Operators/BitVectorFilter.cs`) | To do |
