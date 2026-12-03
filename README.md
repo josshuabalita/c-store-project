@@ -13,9 +13,9 @@ faster than a row store.**
 | **Dec 4** | Report and code due |
 | Dec 8 | Demo |
 
-**Built:** the block interface, RLE and uncompressed encoders, sum and count, bytes-read counter, scan, GROUP BY.
-**Still to build:** column files on disk, row store, the four configurations, data prep, benchmark driver and plots.
-Dictionary and bit-vector are extras.
+**Built:** the block interface, RLE and uncompressed encoders, sum, count, scan, GROUP BY, bytes-read counter, row
+store, the four configurations, data prep, synthetic data, benchmark driver.
+**Still to build:** column files on disk, plots, the real-data run and the report. Dictionary and bit-vector are extras.
 
 To see how the pieces fit, start with the pictures in [docs/DIAGRAMS.md](docs/DIAGRAMS.md).
 
@@ -25,7 +25,7 @@ Each file has one owner, see [docs/OWNERSHIP.md](docs/OWNERSHIP.md).
 
 | Owner | Builds | Priority |
 |---|---|---|
-| Josshua | Bytes-read counter, scan, GROUP BY (done). Row store, four configurations, data prep, benchmark driver, plots | Must have |
+| Josshua | Bytes-read counter, scan, GROUP BY, row store, four configurations, data prep, benchmark driver (done). Plots | Must have |
 | Logan | Column file writer and reader, then the final documentation | Must have |
 | Cole | Dictionary encoder | Extra |
 | Ryan | Bit-vector encoder and filter | Extra |
@@ -53,7 +53,7 @@ ask them in their issue.
 ```powershell
 dotnet build
 dotnet test
-dotnet run --project src/ColumnStore.Bench -- 100    # smoke run
+dotnet run -c Release --project src/ColumnStore.Bench -- demo    # try it on made-up trips
 ```
 
 Needs the .NET 8 SDK or newer.

@@ -11,9 +11,10 @@ Paths are under `src/ColumnStore.Core/` unless noted.
 |---|---|---|
 | Josshua | `Storage/CountingStream.cs` | done |
 | Josshua | `Operators/Scan.cs`, `Operators/GroupBy.cs` | done |
-| Josshua | `RowStore/` | to do |
-| Josshua | `Queries/` (the four configurations) | to do |
-| Josshua | `src/ColumnStore.Bench/`, `python/` | to do |
+| Josshua | `RowStore/` | done |
+| Josshua | `Queries/` (the four configurations) | done |
+| Josshua | `src/ColumnStore.Bench/`, `python/` (data prep, benchmark driver) | done |
+| Josshua | `python/` (plots) | to do |
 | Logan | `Storage/ColumnWriter.cs`, `Storage/ColumnReader.cs` | to do |
 
 Logan's storage goes in last. The queries are built first on columns held in memory, and the file reader is swapped in
