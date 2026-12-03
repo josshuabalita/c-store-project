@@ -1,19 +1,108 @@
-using ColumnStore.Core.Compression;
+using System.Globalization;
+using ColumnStore.Bench;
+using ColumnStore.Core.Queries;
 
-// Smoke run: encode a column and print sizes. The real benchmark driver replaces this.
-var runLength = args.Length > 0 && int.TryParse(args[0], out var parsed) && parsed > 0 ? parsed : 100;
-const int Rows = 1_000_000;
+const string Usage = """
+    Usage:
+      Bench demo [rows]                      try everything on made-up trips (default 200000 rows)
+      Bench trips FILE.csv [options]         Q1 to Q4 and sizes on the real trips
+      Bench sensitivity [options]            run length and distinct values on synthetic columns
 
-var values = new int[Rows];
-for (var i = 0; i < Rows; i++)
+    Options:
+      --out DIR      where the results go (default results)
+      --runs N       timed runs per measurement, median is reported (default 5)
+      --rows N       rows per synthetic column for sensitivity (default 1000000)
+    """;
+
+if (args.Length == 0)
 {
-    values[i] = i / runLength;
+    Console.WriteLine(Usage);
+    return 0;
 }
 
-IColumnEncoder[] encoders = [new UncompressedEncoder(), new RleEncoder()];
-Console.WriteLine($"rows={Rows:N0} avgRunLength={runLength}");
-foreach (var encoder in encoders)
+var options = Options.Parse(args.Skip(1).ToArray());
+var work = Path.Combine(Path.GetTempPath(), $"colstore-bench-{Guid.NewGuid():N}");
+Directory.CreateDirectory(work);
+try
 {
-    var bytes = encoder.Encode(values);
-    Console.WriteLine($"{encoder.Kind,-13} {bytes.Length,12:N0} bytes");
+    switch (args[0])
+    {
+        case "demo":
+            var rows = options.Positional.Length > 0 ? int.Parse(options.Positional[0], CultureInfo.InvariantCulture) : 200_000;
+            RunTrips(TripGenerator.Make(rows), options);
+            RunSensitivity(options with { Rows = Math.Min(options.Rows, rows) });
+            break;
+        case "trips" when options.Positional.Length == 1:
+            RunTrips(TripCsv.Read(options.Positional[0]), options);
+            break;
+        case "sensitivity":
+            RunSensitivity(options);
+            break;
+        default:
+            Console.WriteLine(Usage);
+            return 1;
+    }
+
+    return 0;
+}
+catch (InvalidOperationException error)
+{
+    Console.Error.WriteLine($"FAILED: {error.Message}");
+    return 1;
+}
+finally
+{
+    Directory.Delete(work, recursive: true);
+}
+
+void RunTrips(TripData data, Options o)
+{
+    Console.WriteLine($"{data.RowCount:N0} trips");
+    var configs = QueryBenchmark.BuildConfigurations(data, Path.Combine(work, "rows.bin"));
+    var results = QueryBenchmark.Run(configs, QueryParameters.For(data), o.Runs);
+    ResultsCsv.Write(Path.Combine(o.Out, "queries.csv"), QueryBenchmark.Header, results.Select(QueryBenchmark.ToRow));
+    ResultsCsv.Write(Path.Combine(o.Out, "sizes.csv"), SizeReport.Header, SizeReport.Measure(data, Path.Combine(work, "sizes.bin")));
+    Console.WriteLine("All four configurations returned identical answers.");
+    foreach (var r in results)
+    {
+        Console.WriteLine($"{r.Query} {r.Configuration,-30} {r.BytesRead,14:N0} bytes {r.MedianMs,10:N2} ms");
+    }
+
+    Console.WriteLine($"Wrote {o.Out}/queries.csv and sizes.csv");
+}
+
+void RunSensitivity(Options o)
+{
+    var rows = Sensitivity.Run(o.Rows, Sensitivity.DefaultDistinct, Sensitivity.DefaultRunLengths, o.Runs).ToList();
+    ResultsCsv.Write(Path.Combine(o.Out, "sensitivity.csv"), Sensitivity.Header, rows);
+    Console.WriteLine($"Wrote {rows.Count} rows to {o.Out}/sensitivity.csv");
+}
+
+internal sealed record Options(string Out, int Runs, int Rows, string[] Positional)
+{
+    public static Options Parse(string[] args)
+    {
+        var options = new Options("results", 5, 1_000_000, []);
+        var positional = new List<string>();
+        for (var i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--out" when i + 1 < args.Length:
+                    options = options with { Out = args[++i] };
+                    break;
+                case "--runs" when i + 1 < args.Length:
+                    options = options with { Runs = int.Parse(args[++i], CultureInfo.InvariantCulture) };
+                    break;
+                case "--rows" when i + 1 < args.Length:
+                    options = options with { Rows = int.Parse(args[++i], CultureInfo.InvariantCulture) };
+                    break;
+                default:
+                    positional.Add(args[i]);
+                    break;
+            }
+        }
+
+        return options with { Positional = positional.ToArray() };
+    }
 }
