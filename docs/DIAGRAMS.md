@@ -38,19 +38,6 @@ whichever encoders we manage to build.
 
 ![Experiment configurations](images/experiment-configurations.png)
 
-## Drawing rules
-
-1. One diagram answers one question.
-2. Sequence diagram for who calls whom, flowchart for decisions. Don't mix them.
-3. Use the same names as the code.
-4. Put a verb on every arrow.
-5. Show the case where it goes wrong too (no shortcut, answers don't match).
-6. About 10 boxes at most. Split it if it grows.
-7. Flow one way, top to bottom or left to right.
-8. Number the steps in a sequence so reviews can say "step 6".
-9. Don't rely on colour alone. It should still make sense in black and white.
-10. Update the picture in the same pull request that changes the behaviour.
-
 ## See also
 
 - [README](../README.md) for status and run steps.
