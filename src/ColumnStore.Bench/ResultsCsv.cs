@@ -21,6 +21,9 @@ public static class ResultsCsv
     {
         double d => d.ToString("0.###", CultureInfo.InvariantCulture),
         IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
-        _ => value.ToString() ?? string.Empty,
+        _ => Quote(value.ToString() ?? string.Empty),
     };
+
+    private static string Quote(string text) =>
+        text.AsSpan().IndexOfAny(',', '"', (char)10) >= 0 ? "\"" + text.Replace("\"", "\"\"") + "\"" : text;
 }

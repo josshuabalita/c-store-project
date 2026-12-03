@@ -119,6 +119,16 @@ public sealed class BenchmarkTests : IDisposable
     }
 
     [Fact]
+    public void ResultsCsv_QuotesTextWithCommasOrQuotes()
+    {
+        var path = File_("quoted.csv");
+
+        ResultsCsv.Write(path, "name,n", [["Columns, compressed", 1], ["say \"hi\"", 2]]);
+
+        Assert.Equal(["name,n", "\"Columns, compressed\",1", "\"say \"\"hi\"\"\",2"], File.ReadAllLines(path));
+    }
+
+    [Fact]
     public void Timing_RunsOnceForFirstThenOncePerRun()
     {
         var calls = 0;
