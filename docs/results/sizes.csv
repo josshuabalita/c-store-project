@@ -1,0 +1,16 @@
+scope,encoding,bytes
+all columns,row store,1010027092
+vendor,uncompressed,144291788
+vendor,rle,8828
+payment_type,uncompressed,144291788
+payment_type,rle,8912
+passenger_count,uncompressed,144291788
+passenger_count,rle,141946640
+pickup_day,uncompressed,144291788
+pickup_day,rle,43976
+distance,uncompressed,144291788
+distance,rle,428867168
+fare,uncompressed,144291788
+fare,rle,419401820
+tip,uncompressed,144291788
+tip,rle,351365072

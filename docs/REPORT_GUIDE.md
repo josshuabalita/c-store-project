@@ -21,6 +21,7 @@ If dictionary or bit-vector is not built, say so and compare only RLE and uncomp
 3. Query time per query, cold and warm.
 4. Speedup of "operate on compressed" over "eager decompression".
 5. Best scheme as run length (1 to 1,000) and distinct values (2 to 100,000) change.
+6. Sorted against random row order: RLE size and query time.
 
 ## Things to state
 
@@ -38,8 +39,9 @@ wins under about 50 distinct values.
 
 ## Our results
 
-Copy these into sections 3 and 4. The raw files are in [results](results): `queries.csv`, `sizes.csv` and `sensitivity.csv`,
-and the five figures are in [results/figures](results/figures).
+Copy these into sections 3 and 4. The raw files are in [results](results): `queries.csv`, `sizes.csv`,
+`sensitivity.csv`, `sortorder.csv` and `sortorder_sizes.csv`, and the six figures are in
+[results/figures](results/figures).
 
 **Setup**
 
@@ -50,8 +52,10 @@ and the five figures are in [results/figures](results/figures).
 - Every column is a whole number: money in cents, distance in hundredths of a mile, pickup day as days since 1970.
 - Sorted by vendor, payment type, pickup day. Chunks of 65,536 rows.
 - Machine: Intel i9-14900HX, 31.7 GB RAM, Windows 11, .NET 10.0.403 SDK (the project targets .NET 8).
-- Time is the first run and the median of 5 runs. We did not flush the OS cache, so the first run is not a true cold
-  cache.
+- The row store is one file. Each column setup writes one file per column, and a query opens only the files it needs.
+  Bytes read is what the program took from those files.
+- Warm time is the median of 5 runs with the Windows file cache on. Cold time reads the same files with the file cache
+  bypassed (Windows `FILE_FLAG_NO_BUFFERING`), so every read goes to the disk. The drive's own cache is not cleared.
 - All four configurations gave identical answers for Q1-Q4. The benchmark stops if they don't.
 
 **Storage (bytes)**
@@ -69,38 +73,56 @@ and the five figures are in [results/figures](results/figures).
 Row store file: 1,010,027,092 bytes. RLE shrinks the three sorted columns to almost nothing but makes the four
 columns without runs about 3x bigger, so those stay uncompressed in the compressed configurations.
 
-**Bytes read**
+**Bytes read from the files**
 
 | Query | Row store | Columns, uncompressed | Compressed (eager and direct) |
 |---|---|---|---|
-| Q1 | 1,010,027,092 | 288,583,576 | 144,300,700 |
-| Q2 | 1,010,027,092 | 288,583,576 | 52,804 |
-| Q3 | 1,010,027,092 | 432,875,364 | 288,592,488 |
-| Q4 | 1,010,027,092 | 288,583,576 | 144,335,764 |
+| Q1 | 1,010,027,092 | 288,588,016 | 144,305,140 |
+| Q2 | 1,010,027,092 | 288,588,016 | 57,244 |
+| Q3 | 1,010,027,092 | 432,882,024 | 288,599,148 |
+| Q4 | 1,010,027,092 | 288,588,016 | 144,340,204 |
 
-**Query time, median in ms**
+**Query time in ms, warm median (cold in brackets)**
 
 | Query | Row store | Uncompressed | Eager | Direct | Direct vs eager |
 |---|---|---|---|---|---|
-| Q1 | 3,132 | 4,392 | 2,964 | 225 | 13x |
-| Q2 | 307 | 287 | 177 | 36 | 4.9x |
-| Q3 | 309 | 460 | 451 | 310 | 1.5x |
-| Q4 | 1,714 | 1,870 | 1,392 | 54 | 26x |
+| Q1 | 561 (764) | 1,002 (1,077) | 484 (549) | 94 (119) | 5.1x |
+| Q2 | 264 (430) | 370 (398) | 179 (201) | 38 (59) | 4.7x |
+| Q3 | 261 (453) | 547 (645) | 507 (570) | 333 (425) | 1.5x |
+| Q4 | 1,589 (1,805) | 1,160 (1,225) | 1,441 (1,489) | 83 (144) | 17.3x |
 
 **Sensitivity** (synthetic column, run length 1 to 1,000, 2 to 100,000 distinct values): running on RLE data directly is
 about 30-38x faster than eager decompression at runs of 1,000, and about 1x when the data has no runs.
 
+**Sorted vs random order** (a random sample of 2,000,000 trips, compressed columns, direct execution). Both orders gave
+identical answers.
+
+| | Sorted | Random order |
+|---|---|---|
+| RLE size, vendor | 508 bytes | 8.6 MB |
+| RLE size, payment_type | 580 bytes | 6.7 MB |
+| RLE size, pickup_day | 35,620 bytes | 23.9 MB |
+| Q1 time | 5.8 ms | 68.3 ms |
+| Q2 time | 3.0 ms | 238.3 ms |
+| Q3 time | 24.3 ms | 91.1 ms |
+| Q4 time | 6.9 ms | 304.7 ms |
+| Q2 bytes read | 36,408 | 32,550,312 |
+
+Sorting is what makes RLE work. With random order each run is about one row, so RLE is bigger than the plain column.
+
 **What to say honestly**
 
-- Direct beats eager by 1.5x to 26x. The paper reports about 3.3x for RLE. Ours is bigger on Q1 and Q4 because our
-  eager baseline is slow, since it decompresses everything into arrays.
-- Uncompressed columns are not faster than the row store on Q1 and Q4. Our GROUP BY handles blocks without runs one
-  row at a time. So don't claim columns beat rows on time. The win is bytes read and compression.
-- Q3 is the weak case. It reads the tip column, which has no runs, so direct only gains 1.5x.
-- Bytes read for the column setups is the encoded size held in memory. Only the row store reads a real file.
+- Direct beats eager by 1.5x to 17x. The paper reports about 3.3x for RLE. Ours is bigger on Q4 because our eager
+  baseline is slow, since it decompresses everything into arrays.
+- Plain columns are slower than the row store on Q1 to Q3 and faster on Q4. Our GROUP BY handles blocks without runs
+  one row at a time, so don't claim columns beat rows on time. The clear win is bytes read and compression.
+- Compressed direct beats the row store on Q1, Q2 and Q4 by 6x to 19x, but not on Q3 (333 ms against 261 ms).
+  Q3 reads the tip column, which has no runs, so direct only gains 1.5x over eager.
+- Cold runs are about 1.1x to 1.7x slower than warm runs. The gap is small because the disk is a fast SSD.
+- Times varied between runs of the benchmark on the same machine (an earlier run measured the row store Q1 at about 3 s
+  instead of 0.56 s), so compare the setups within one run, not across runs.
 - Only RLE and uncompressed are built. Dictionary and bit-vector are in the proposal but not delivered, so figure 5
   shows no distinct-value effect.
-- We did not build a sort-order comparison.
 
 ## Who writes what
 

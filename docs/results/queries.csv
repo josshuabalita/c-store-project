@@ -1,0 +1,17 @@
+configuration,query,bytes_read,first_run_ms,median_ms,cold_ms
+Row store,Q1,1010027092,555.378,560.628,764.387
+"Columns, uncompressed",Q1,288588016,1058.925,1002.087,1077.439
+"Columns, compressed, eager",Q1,144305140,589.836,484.195,549.304
+"Columns, compressed, direct",Q1,144305140,106.878,94.067,118.63
+Row store,Q2,1010027092,411.003,264.238,430.331
+"Columns, uncompressed",Q2,288588016,366.664,369.853,398.164
+"Columns, compressed, eager",Q2,57244,221.642,179.212,200.57
+"Columns, compressed, direct",Q2,57244,57.122,37.961,58.611
+Row store,Q3,1010027092,401.465,260.927,452.803
+"Columns, uncompressed",Q3,432882024,564.13,546.759,644.748
+"Columns, compressed, eager",Q3,288599148,543.957,506.653,570.454
+"Columns, compressed, direct",Q3,288599148,403.771,333.372,424.852
+Row store,Q4,1010027092,1592.652,1588.636,1805.23
+"Columns, uncompressed",Q4,288588016,1152.572,1160.076,1225.42
+"Columns, compressed, eager",Q4,144340204,1434.632,1440.683,1489.405
+"Columns, compressed, direct",Q4,144340204,96.246,83.294,144.225

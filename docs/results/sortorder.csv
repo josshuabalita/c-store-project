@@ -1,0 +1,17 @@
+ordering,configuration,query,bytes_read,median_ms
+sorted,"Columns, compressed, eager",Q1,8000984,57.286
+sorted,"Columns, compressed, direct",Q1,8000984,5.836
+sorted,"Columns, compressed, eager",Q2,36408,14.104
+sorted,"Columns, compressed, direct",Q2,36408,3.008
+sorted,"Columns, compressed, eager",Q3,16001248,36.839
+sorted,"Columns, compressed, direct",Q3,16001248,24.331
+sorted,"Columns, compressed, eager",Q4,8036024,97.101
+sorted,"Columns, compressed, direct",Q4,8036024,6.882
+shuffled,"Columns, compressed, eager",Q1,14723492,150.908
+shuffled,"Columns, compressed, direct",Q1,14723492,68.321
+shuffled,"Columns, compressed, eager",Q2,32550312,307.879
+shuffled,"Columns, compressed, direct",Q2,32550312,238.26
+shuffled,"Columns, compressed, eager",Q3,22723756,104.653
+shuffled,"Columns, compressed, direct",Q3,22723756,91.136
+shuffled,"Columns, compressed, eager",Q4,31932236,367.602
+shuffled,"Columns, compressed, direct",Q4,31932236,304.651

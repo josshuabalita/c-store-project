@@ -13,6 +13,9 @@ results/
 *.parquet
 *.csv
 !tests/**/*.csv
+# the results we quote in the report
+!docs/results/
+!docs/results/**
 
 # python
 __pycache__/
