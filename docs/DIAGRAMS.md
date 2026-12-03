@@ -26,8 +26,8 @@ is allowed.
 
 ## 3. System architecture
 
-The big picture in four steps. Not every part is built yet. See the [README](../README.md) for what is done and
-who builds the rest.
+The big picture in four steps. Everything is built except the dictionary and bit-vector encoders. See the
+[README](../README.md) for who builds those.
 
 ![System architecture](images/system-architecture.png)
 
@@ -37,6 +37,13 @@ Four configurations over the same sorted data. If answers differ, the timings me
 whichever encoders we manage to build.
 
 ![Experiment configurations](images/experiment-configurations.png)
+
+## 5. How the code connects
+
+One benchmark run from start to finish, using the real class names. Setup writes the files once. Each query then opens
+only the column files it needs, hands the blocks to the operators, and all four configurations must agree.
+
+![How the code connects](images/code-sequence.png)
 
 ## See also
 
