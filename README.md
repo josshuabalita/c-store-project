@@ -10,31 +10,30 @@ faster than a row store.**
 
 | Date | What |
 |---|---|
-| Dec 3 | Roles updated, see [Who does what](#who-does-what) |
 | **Dec 4** | Report and code due |
 | Dec 8 | Demo |
 
-**Built:** the block interface, RLE and uncompressed encoders, sum and count, shared tests.
-**Still to build:** column files on disk, scan, GROUP BY, row store, the four configurations, data prep, benchmark driver
-and plots. Dictionary and bit-vector are extras.
+**Built:** the block interface, RLE and uncompressed encoders, sum and count, bytes-read counter, scan, GROUP BY.
+**Still to build:** column files on disk, row store, the four configurations, data prep, benchmark driver and plots.
+Dictionary and bit-vector are extras.
 
 To see how the pieces fit, start with the pictures in [docs/DIAGRAMS.md](docs/DIAGRAMS.md).
 
 ## Who does what
 
-Each task is a GitHub issue with one owner. Roles were changed on Dec 3, see [docs/OWNERSHIP.md](docs/OWNERSHIP.md).
+Each file has one owner, see [docs/OWNERSHIP.md](docs/OWNERSHIP.md).
 
 | Owner | Builds | Priority |
 |---|---|---|
+| Josshua | Bytes-read counter, scan, GROUP BY (done). Row store, four configurations, data prep, benchmark driver, plots | Must have |
 | Logan | Column file writer and reader, then the final documentation | Must have |
-| Josshua | Bytes-read counter, scan, GROUP BY, row store, four configurations, data prep, benchmark driver, plots | Must have |
 | Cole | Dictionary encoder | Extra |
 | Ryan | Bit-vector encoder and filter | Extra |
 
 Everyone writes their own **summary** of the paper (report section 1). Josshua writes sections 2 to 5 from the work
 above, and Logan checks the final documentation. See [docs/REPORT_GUIDE.md](docs/REPORT_GUIDE.md).
 
-Extras need a pull request by the end of Dec 3. If one is not merged, the report says so and compares only the schemes that exist.
+If an extra is not built, the report says so and compares only the schemes that exist.
 
 **Already done:** RLE and uncompressed encoders, sum and count, shared tests. Copy their style.
 
@@ -64,6 +63,6 @@ Needs the .NET 8 SDK or newer.
 | File | What it is for |
 |---|---|
 | [docs/DIAGRAMS.md](docs/DIAGRAMS.md) | How the system works, as pictures. Read first |
-| [docs/OWNERSHIP.md](docs/OWNERSHIP.md) | Who owns which files, the fallback and the extras |
+| [docs/OWNERSHIP.md](docs/OWNERSHIP.md) | Who owns which files |
 | [docs/DEVELOPING.md](docs/DEVELOPING.md) | How the code fits together and how to add an encoder |
 | [docs/REPORT_GUIDE.md](docs/REPORT_GUIDE.md) | What goes in the report |
