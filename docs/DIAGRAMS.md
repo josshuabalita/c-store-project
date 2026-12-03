@@ -38,13 +38,6 @@ whichever encoders we manage to build.
 
 ![Experiment configurations](images/experiment-configurations.png)
 
-## 5. How the code connects
-
-One benchmark run from start to finish, using the real class names. Setup writes the files once. Each query then opens
-only the column files it needs, hands the blocks to the operators, and all four configurations must agree.
-
-![How the code connects](images/code-sequence.png)
-
 ## See also
 
 - [README](../README.md) for status and run steps.
