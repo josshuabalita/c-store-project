@@ -17,22 +17,23 @@ public sealed class BenchmarkTests : IDisposable
     public void Run_GivesOneResultPerQueryAndConfiguration()
     {
         var data = TestTrips.Make(3000);
-        var configs = QueryBenchmark.BuildConfigurations(data, File_("rows.bin"));
+        var configs = QueryBenchmark.BuildConfigurations(data, File_("trips"));
 
-        var results = QueryBenchmark.Run(configs, QueryParameters.For(data), runs: 2);
+        var results = QueryBenchmark.Run(configs.Warm, QueryParameters.For(data), runs: 2, configs.Cold);
 
         Assert.Equal(16, results.Count);
         Assert.Equal(["Q1", "Q2", "Q3", "Q4"], results.Select(r => r.Query).Distinct());
         Assert.All(results, r => Assert.True(r.MedianMs >= 0 && r.FirstMs >= 0));
+        Assert.All(results, r => Assert.Equal(OperatingSystem.IsWindows(), r.ColdMs >= 0));
     }
 
     [Fact]
     public void Run_BytesReadFallFromRowStoreToCompressedColumns()
     {
         var data = TestTrips.Make(50_000);
-        var configs = QueryBenchmark.BuildConfigurations(data, File_("rows.bin"));
+        var configs = QueryBenchmark.BuildConfigurations(data, File_("trips"));
 
-        var q2 = QueryBenchmark.Run(configs, QueryParameters.For(data), runs: 2).Where(r => r.Query == "Q2").ToArray();
+        var q2 = QueryBenchmark.Run(configs.Warm, QueryParameters.For(data), runs: 2).Where(r => r.Query == "Q2").ToArray();
 
         Assert.True(q2[0].BytesRead > q2[1].BytesRead);
         Assert.True(q2[1].BytesRead > q2[2].BytesRead);
@@ -43,12 +44,22 @@ public sealed class BenchmarkTests : IDisposable
     public void Run_StopsWhenConfigurationsDisagree()
     {
         var data = TestTrips.Make(500);
-        var honest = QueryBenchmark.BuildConfigurations(data, File_("rows.bin"));
+        var honest = QueryBenchmark.BuildConfigurations(data, File_("trips")).Warm;
         IQueryConfiguration[] configs = [honest[0], new LyingConfiguration(honest[1])];
 
         var error = Assert.Throws<InvalidOperationException>(() => QueryBenchmark.Run(configs, QueryParameters.For(data), runs: 1));
 
         Assert.Contains("disagree on Q2", error.Message);
+    }
+
+    [Fact]
+    public void ToRow_LeavesColdTimeEmptyWhenNotMeasured()
+    {
+        var withCold = QueryBenchmark.ToRow(new QueryResult("c", "Q1", 10, 1, 2, 3));
+        var without = QueryBenchmark.ToRow(new QueryResult("c", "Q1", 10, 1, 2));
+
+        Assert.Equal(3.0, withCold[5]);
+        Assert.Equal(string.Empty, without[5]);
     }
 
     [Fact]

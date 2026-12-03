@@ -5,7 +5,7 @@ using ColumnStore.Core.Storage;
 namespace ColumnStore.Core.RowStore;
 
 /// <summary>Configuration 1. Every query reads the whole file, because rows keep all columns together.</summary>
-public sealed class RowStoreConfiguration(string path) : IQueryConfiguration
+public sealed class RowStoreConfiguration(string path, bool bypassCache = false) : IQueryConfiguration
 {
     private const int ChunkRows = 8192;
 
@@ -14,6 +14,9 @@ public sealed class RowStoreConfiguration(string path) : IQueryConfiguration
     public string Name => "Row store";
 
     public long BytesRead { get; private set; }
+
+    /// <summary>The same file, read straight from disk without the operating system file cache (Windows only).</summary>
+    public RowStoreConfiguration WithColdReads() => new(path, bypassCache: true);
 
     public void ResetCounters() => BytesRead = 0;
 
@@ -68,7 +71,7 @@ public sealed class RowStoreConfiguration(string path) : IQueryConfiguration
 
     private void ScanRows(RowVisitor visit)
     {
-        using var file = new CountingStream(new FileStream(path, FileMode.Open, FileAccess.Read));
+        using var file = new CountingStream(bypassCache ? new UncachedFileStream(path) : new FileStream(path, FileMode.Open, FileAccess.Read));
         try
         {
             var header = new byte[RowStoreWriter.HeaderBytes];

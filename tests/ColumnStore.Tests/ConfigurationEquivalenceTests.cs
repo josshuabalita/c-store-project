@@ -5,25 +5,23 @@ namespace ColumnStore.Tests;
 
 public sealed class ConfigurationEquivalenceTests : IDisposable
 {
-    private readonly string _path = Path.Combine(Path.GetTempPath(), $"equiv-{Guid.NewGuid():N}.bin");
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), $"equiv-{Guid.NewGuid():N}");
 
-    public void Dispose()
-    {
-        if (File.Exists(_path))
-        {
-            File.Delete(_path);
-        }
-    }
+    public ConfigurationEquivalenceTests() => Directory.CreateDirectory(_dir);
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    private string RowStorePath => Path.Combine(_dir, "rows.bin");
 
     private IQueryConfiguration[] All(TripData data, int chunkRows)
     {
-        RowStoreWriter.Write(_path, data);
+        RowStoreWriter.Write(RowStorePath, data);
         return
         [
-            new RowStoreConfiguration(_path),
-            ColumnConfiguration.Uncompressed(data, chunkRows),
-            ColumnConfiguration.CompressedEager(data, chunkRows),
-            ColumnConfiguration.CompressedDirect(data, chunkRows),
+            new RowStoreConfiguration(RowStorePath),
+            ColumnConfiguration.Uncompressed(data, _dir, chunkRows),
+            ColumnConfiguration.CompressedEager(data, _dir, chunkRows),
+            ColumnConfiguration.CompressedDirect(data, _dir, chunkRows),
         ];
     }
 
@@ -80,6 +78,41 @@ public sealed class ConfigurationEquivalenceTests : IDisposable
         Assert.True(rowStore.BytesRead > plain.BytesRead);
         Assert.True(plain.BytesRead > eager.BytesRead);
         Assert.Equal(eager.BytesRead, direct.BytesRead);
+    }
+
+    [Fact]
+    public void BytesRead_IsTheSizeOfTheColumnFilesTheQueryOpened()
+    {
+        var plain = ColumnConfiguration.Uncompressed(TestTrips.Make(30_000), _dir, 1000);
+
+        plain.Q4();
+
+        var folder = Path.Combine(_dir, "uncompressed");
+        var expected = new FileInfo(Path.Combine(folder, "pickupday.col")).Length + new FileInfo(Path.Combine(folder, "distance.col")).Length;
+        Assert.Equal(expected, plain.BytesRead);
+    }
+
+    [Fact]
+    public void ColdReads_ReturnTheSameAnswersAndTheSameBytes()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var data = TestTrips.Make(30_000);
+        var rowStore = new RowStoreConfiguration(RowStorePath);
+        RowStoreWriter.Write(RowStorePath, data);
+        var direct = ColumnConfiguration.CompressedDirect(data, _dir, 1000);
+        var cold = new IQueryConfiguration[] { rowStore.WithColdReads(), direct.WithColdReads() };
+        var warm = new IQueryConfiguration[] { rowStore, direct };
+
+        for (var i = 0; i < warm.Length; i++)
+        {
+            Assert.Equal(warm[i].Q1().OrderBy(p => p.Key), cold[i].Q1().OrderBy(p => p.Key));
+            Assert.Equal(warm[i].Q3(1, 2), cold[i].Q3(1, 2));
+            Assert.Equal(warm[i].BytesRead, cold[i].BytesRead);
+        }
     }
 
     [Fact]

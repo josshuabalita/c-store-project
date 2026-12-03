@@ -1,11 +1,12 @@
 using ColumnStore.Core.Compression;
 using ColumnStore.Core.Operators;
+using ColumnStore.Core.Storage;
 
 namespace ColumnStore.Core.Queries;
 
 /// <summary>
-/// Configurations 2, 3 and 4. Each column is stored as encoded chunks and a query reads only the columns it needs.
-/// BytesRead counts the encoded size of every column a query reads.
+/// Configurations 2, 3 and 4. Each column is written to its own file, and a query opens only the files it needs.
+/// BytesRead counts the bytes actually read from those files.
 /// </summary>
 public sealed class ColumnConfiguration : IQueryConfiguration
 {
@@ -22,37 +23,50 @@ public sealed class ColumnConfiguration : IQueryConfiguration
         Tip,
     }
 
-    private readonly StoredColumn[] _columns;
+    private readonly string[] _paths;
     private readonly bool _direct;
+    private readonly bool _bypassCache;
 
-    private ColumnConfiguration(string name, TripData data, bool compressed, bool direct, int chunkRows)
+    private ColumnConfiguration(string name, string folder, TripData data, bool compressed, bool direct, int chunkRows)
     {
         Name = name;
         _direct = direct;
-        _columns =
-        [
-            Store(data.Vendor, compressed, chunkRows),
-            Store(data.PaymentType, compressed, chunkRows),
-            Store(data.PassengerCount, false, chunkRows),
-            Store(data.PickupDay, compressed, chunkRows),
-            Store(data.DistanceHundredths, false, chunkRows),
-            Store(data.FareCents, false, chunkRows),
-            Store(data.TipCents, false, chunkRows),
-        ];
+        Directory.CreateDirectory(folder);
+        var writer = new ColumnWriter();
+        _paths = new string[7];
+        Save(writer, folder, Col.Vendor, data.Vendor, compressed, chunkRows);
+        Save(writer, folder, Col.PaymentType, data.PaymentType, compressed, chunkRows);
+        Save(writer, folder, Col.PassengerCount, data.PassengerCount, false, chunkRows);
+        Save(writer, folder, Col.PickupDay, data.PickupDay, compressed, chunkRows);
+        Save(writer, folder, Col.Distance, data.DistanceHundredths, false, chunkRows);
+        Save(writer, folder, Col.Fare, data.FareCents, false, chunkRows);
+        Save(writer, folder, Col.Tip, data.TipCents, false, chunkRows);
+    }
+
+    private ColumnConfiguration(ColumnConfiguration other, bool bypassCache)
+    {
+        Name = other.Name;
+        _paths = other._paths;
+        _direct = other._direct;
+        _bypassCache = bypassCache;
     }
 
     public string Name { get; }
 
     public long BytesRead { get; private set; }
 
-    public static ColumnConfiguration Uncompressed(TripData data, int chunkRows = DefaultChunkRows) =>
-        new("Columns, uncompressed", data, compressed: false, direct: true, chunkRows);
+    /// <summary>Writes the column files into a new folder under <paramref name="directory"/>.</summary>
+    public static ColumnConfiguration Uncompressed(TripData data, string directory, int chunkRows = DefaultChunkRows) =>
+        new("Columns, uncompressed", Path.Combine(directory, "uncompressed"), data, compressed: false, direct: true, chunkRows);
 
-    public static ColumnConfiguration CompressedEager(TripData data, int chunkRows = DefaultChunkRows) =>
-        new("Columns, compressed, eager", data, compressed: true, direct: false, chunkRows);
+    public static ColumnConfiguration CompressedEager(TripData data, string directory, int chunkRows = DefaultChunkRows) =>
+        new("Columns, compressed, eager", Path.Combine(directory, "compressed-eager"), data, compressed: true, direct: false, chunkRows);
 
-    public static ColumnConfiguration CompressedDirect(TripData data, int chunkRows = DefaultChunkRows) =>
-        new("Columns, compressed, direct", data, compressed: true, direct: true, chunkRows);
+    public static ColumnConfiguration CompressedDirect(TripData data, string directory, int chunkRows = DefaultChunkRows) =>
+        new("Columns, compressed, direct", Path.Combine(directory, "compressed-direct"), data, compressed: true, direct: true, chunkRows);
+
+    /// <summary>The same files, read straight from disk without the operating system file cache (Windows only).</summary>
+    public ColumnConfiguration WithColdReads() => new(this, bypassCache: true);
 
     public void ResetCounters() => BytesRead = 0;
 
@@ -88,39 +102,21 @@ public sealed class ColumnConfiguration : IQueryConfiguration
         return _direct ? GroupBy.SumDirect(day, distance) : GroupBy.SumEager(day, distance);
     }
 
-    private static StoredColumn Store(int[] values, bool compress, int chunkRows) =>
-        new(values, compress ? new RleEncoder() : new UncompressedEncoder(), chunkRows);
+    private void Save(ColumnWriter writer, string folder, Col column, int[] values, bool compress, int chunkRows)
+    {
+        var path = Path.Combine(folder, $"{column.ToString().ToLowerInvariant()}.col");
+        writer.Write(path, values, compress ? new RleEncoder() : new UncompressedEncoder(), chunkRows);
+        _paths[(int)column] = path;
+    }
 
     private List<ICompressionBlock> Read(Col column)
     {
-        var stored = _columns[(int)column];
-        BytesRead += stored.EncodedBytes;
-        return stored.ReadBlocks();
+        using var reader = new ColumnReader(_paths[(int)column], _bypassCache);
+        var blocks = reader.ReadBlocks().ToList();
+        BytesRead += reader.BytesRead;
+        return blocks;
     }
 
     private IPositionList Filter(List<ICompressionBlock> blocks, Func<int, bool> predicate) =>
         _direct ? Scan.FilterDirect(blocks, predicate) : Scan.FilterEager(blocks, predicate);
-
-    private sealed class StoredColumn
-    {
-        private readonly IColumnEncoder _encoder;
-        private readonly List<(byte[] Bytes, int Start)> _chunks = [];
-
-        public StoredColumn(int[] values, IColumnEncoder encoder, int chunkRows)
-        {
-            _encoder = encoder;
-            for (var start = 0; start < values.Length; start += chunkRows)
-            {
-                var rows = Math.Min(chunkRows, values.Length - start);
-                var bytes = encoder.Encode(values.AsSpan(start, rows));
-                _chunks.Add((bytes, start));
-                EncodedBytes += bytes.Length;
-            }
-        }
-
-        public long EncodedBytes { get; }
-
-        public List<ICompressionBlock> ReadBlocks() =>
-            _chunks.SelectMany(c => _encoder.ReadBlocks(c.Bytes, c.Start)).ToList();
-    }
 }
