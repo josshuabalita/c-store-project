@@ -4,7 +4,8 @@ using ColumnStore.Core.Queries;
 
 const string Usage = """
     Usage:
-      Bench demo [rows]                      try everything on made-up trips (default 200000 rows)
+      Bench demo [rows] [--data FILE.csv] [--pause]
+                                             narrated demo on made-up trips, or on a sample of the real trips
       Bench trips FILE.csv [options]         Q1 to Q4, sizes and cold-cache times on the real trips
       Bench sortorder FILE.csv [options]     the same trips sorted and in random order
       Bench sensitivity [options]            run length and distinct values on synthetic columns
@@ -12,6 +13,8 @@ const string Usage = """
     Options:
       --out DIR      where the results go (default results)
       --runs N       timed runs per measurement, median is reported (default 5)
+      --pause        in the demo, wait for Enter after each step
+      --data FILE    in the demo, use the real trips from FILE.csv (a sample of [rows], default 1000000)
       --rows N       rows per synthetic column for sensitivity, or trips sampled for sortorder (default 1000000)
     """;
 
@@ -30,9 +33,11 @@ try
     {
         case "demo":
             var rows = options.Positional.Length > 0 ? int.Parse(options.Positional[0], CultureInfo.InvariantCulture) : 200_000;
-            RunTrips(TripGenerator.Make(rows), options);
-            RunSortOrder(TripGenerator.Make(rows), options);
-            RunSensitivity(options with { Rows = Math.Min(options.Rows, rows) });
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+            var (trips, description) = options.Data is null
+                ? (TripGenerator.Make(rows), "made-up taxi trips")
+                : RealSample(options.Data, options.Positional.Length > 0 ? rows : 1_000_000);
+            Demo.Run(Console.Out, options.Pause ? Console.In : null, trips, description, work, options.Out, options.Runs, Math.Min(options.Rows, trips.RowCount));
             break;
         case "trips" when options.Positional.Length == 1:
             RunTrips(TripCsv.Read(options.Positional[0]), options);
@@ -58,6 +63,14 @@ catch (InvalidOperationException error)
 finally
 {
     Directory.Delete(work, recursive: true);
+}
+
+static (TripData, string) RealSample(string file, int rows)
+{
+    Console.WriteLine($"Loading {file} ...");
+    var all = TripCsv.Read(file);
+    var sample = SortOrder.Sample(all, rows).Sorted;
+    return (sample, $"real NYC taxi trips (a random sample of {all.RowCount:N0}, still sorted)");
 }
 
 void RunTrips(TripData data, Options o)
@@ -97,7 +110,7 @@ void RunSensitivity(Options o)
     Console.WriteLine($"Wrote {rows.Count} rows to {o.Out}/sensitivity.csv");
 }
 
-internal sealed record Options(string Out, int Runs, int Rows, string[] Positional)
+internal sealed record Options(string Out, int Runs, int Rows, string[] Positional, bool Pause = false, string? Data = null)
 {
     public static Options Parse(string[] args)
     {
@@ -109,6 +122,12 @@ internal sealed record Options(string Out, int Runs, int Rows, string[] Position
             {
                 case "--out" when i + 1 < args.Length:
                     options = options with { Out = args[++i] };
+                    break;
+                case "--data" when i + 1 < args.Length:
+                    options = options with { Data = args[++i] };
+                    break;
+                case "--pause":
+                    options = options with { Pause = true };
                     break;
                 case "--runs" when i + 1 < args.Length:
                     options = options with { Runs = int.Parse(args[++i], CultureInfo.InvariantCulture) };
