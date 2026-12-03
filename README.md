@@ -28,13 +28,13 @@ Each task is a GitHub issue with one owner. Roles were changed on Dec 3, see [do
 |---|---|---|
 | Logan | Column file writer and reader, then the final documentation | Must have |
 | Josshua | Bytes-read counter, scan, GROUP BY, row store, four configurations, data prep, benchmark driver, plots | Must have |
-| Josshua | Dictionary encoder, bit-vector encoder and filter | Extra, last minute |
-| Ryan, Cole | Not assigned for now. They can take an extra if they tell Josshua first | - |
+| Cole | Dictionary encoder | Extra |
+| Ryan | Bit-vector encoder and filter | Extra |
 
 Everyone writes their own **summary** of the paper (report section 1). Josshua writes sections 2 to 5 from the work
 above, and Logan checks the final documentation. See [docs/REPORT_GUIDE.md](docs/REPORT_GUIDE.md).
 
-If we do not build an extra, the report says so and compares only the schemes that exist.
+Extras need a pull request by the end of Dec 3. If one is not merged, the report says so and compares only the schemes that exist.
 
 **Already done:** RLE and uncompressed encoders, sum and count, shared tests. Copy their style.
 
