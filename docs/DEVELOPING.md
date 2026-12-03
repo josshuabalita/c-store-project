@@ -22,6 +22,21 @@ Only the extras in [OWNERSHIP.md](OWNERSHIP.md) need this (dictionary and bit-ve
    how to check that a shortcut really skips decompression.
 4. Run `.\scripts\check.ps1`.
 
+## Data
+
+`python/prep_taxi.py` turns the monthly taxi Parquet files into one CSV of whole numbers (vendor, payment_type,
+passenger_count, pickup_day, distance_hundredths, fare_cents, tip_cents), sorted by vendor, payment_type, pickup_day. It
+prints the row counts and how many rows each cleaning rule dropped, which the report needs. `TripCsv.Read` loads it into
+a `TripData`, and rejects a file that is unsorted or has bad rows.
+
+```powershell
+python python/prep_taxi.py data/raw data/trips.csv           # needs pandas and pyarrow
+python python/make_synthetic.py 1000000 100 50 data/syn.csv  # rows, distinct values, average run length
+python -m unittest discover -s python/tests
+```
+
+Data and CSVs are never committed (see `.gitignore`).
+
 ## Checks
 
 `check.ps1` runs the format check, a build with warnings as errors, the tests, and a coverage check (85% on
