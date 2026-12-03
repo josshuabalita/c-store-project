@@ -42,6 +42,37 @@ The six figures from the real run (36,072,396 trips). The PNG files are in [resu
 
 ![Figure 6](results/figures/fig6_sort_order.png)
 
+## The demo
+
+This is what the class demo shows. Run `dotnet run -c Release --project src/ColumnStore.Bench -- demo --data data/trips.csv --pause`
+(steps are in the [README](../README.md)). The pictures below are the terminal output from that command, drawn as
+images. They are not screen captures. The demo uses a 1,000,000-trip sample, so its numbers are smaller than the full
+36M run in the figures above. Use these for the demo slide and the full-run figures for the results section.
+
+**Step 1. The trips.** The first five rows of the real data, sorted by vendor, payment type and day.
+
+![Demo step 1](images/demo-step-1.png)
+
+**Step 2. Saving the trips and how much each column shrinks.**
+
+![Demo step 2](images/demo-step-2.png)
+
+**Step 3. The same four questions asked four ways.** Shorter bars are better.
+
+![Demo step 3](images/demo-step-3.png)
+
+**Step 4. All four ways give the same answer.**
+
+![Demo step 4](images/demo-step-4.png)
+
+**Step 5. Sorted against random order.**
+
+![Demo step 5](images/demo-step-5.png)
+
+**Step 6. What we found.**
+
+![Demo step 6](images/demo-step-6.png)
+
 ## Things to state
 
 - Row count, months loaded, cleaning rules.
