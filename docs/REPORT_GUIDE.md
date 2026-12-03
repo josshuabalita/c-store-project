@@ -16,12 +16,31 @@ If dictionary or bit-vector is not built, say so and compare only RLE and uncomp
 
 ## Figures
 
-1. Storage size per column and scheme.
-2. Bytes read per query, four configurations.
-3. Query time per query, cold and warm.
-4. Speedup of "operate on compressed" over "eager decompression".
-5. Best scheme as run length (1 to 1,000) and distinct values (2 to 100,000) change.
-6. Sorted against random row order: RLE size and query time.
+The six figures from the real run (36,072,396 trips). The PNG files are in [results/figures](results/figures).
+
+**1. Storage size per column and scheme.** RLE shrinks the three sorted columns to almost nothing, and makes the other four bigger.
+
+![Figure 1](results/figures/fig1_storage_size.png)
+
+**2. Bytes read per query, four configurations.** Compressed columns read far less than the row store. Q2 reads 57 KB.
+
+![Figure 2](results/figures/fig2_bytes_read.png)
+
+**3. Query time per query, warm and cold.** Bars are warm medians and dots are cold runs.
+
+![Figure 3](results/figures/fig3_query_time.png)
+
+**4. Speedup of "operate on compressed" over "eager decompression".** Synthetic data, as run length grows.
+
+![Figure 4](results/figures/fig4_speedup.png)
+
+**5. Best scheme as run length (1 to 1,000) and distinct values (2 to 100,000) change.** Only RLE against uncompressed, because dictionary and bit-vector were not built.
+
+![Figure 5](results/figures/fig5_best_scheme.png)
+
+**6. Sorted against random row order.** RLE size and query time on a 2,000,000-trip sample.
+
+![Figure 6](results/figures/fig6_sort_order.png)
 
 ## Things to state
 
