@@ -6,63 +6,93 @@ A column store written from scratch in C# (.NET 8), based on Abadi, Madden and F
 NYC taxi data and check one claim: **queries run faster directly on compressed data than after decompressing it, and
 faster than a row store.**
 
-## Where we are
+## The idea
 
-| Date | What |
+- A **row store** keeps each trip together, so a query reads every column even if it needs one.
+- A **column store** keeps each column on its own, so a query reads only the columns it needs.
+- **Compression** shrinks a column. **Run-length encoding (RLE)** turns `5 5 5 5 5` into "5, five times".
+- **Operating on compressed data** means answering a query from the shrunk form. A sum over `5, five times` is
+  `5 x 5`, with no unpacking.
+
+Pictures of how a query runs are in [docs/DIAGRAMS.md](docs/DIAGRAMS.md). Start there.
+
+## What is built
+
+| Part | Where |
 |---|---|
-| **Dec 4** | Report and code due |
-| Dec 8 | Demo |
+| Block interface, RLE and uncompressed encoders | `src/ColumnStore.Core/Compression/` |
+| Sum, count, scan, GROUP BY | `src/ColumnStore.Core/Operators/` |
+| Bytes-read counter | `src/ColumnStore.Core/Storage/` |
+| Row store | `src/ColumnStore.Core/RowStore/` |
+| The four configurations (Q1 to Q4) | `src/ColumnStore.Core/Queries/` |
+| Benchmark driver | `src/ColumnStore.Bench/` |
+| Data prep, synthetic data, plots | `python/` |
+| Results, tables and figures | [docs/results/](docs/results) |
 
-**Built:** the block interface, RLE and uncompressed encoders, sum, count, scan, GROUP BY, bytes-read counter, row
-store, the four configurations, data prep, synthetic data, benchmark driver, plots.
-**Still to build:** column files on disk, the real-data run and the report. Dictionary and bit-vector are extras.
-
-To see how the pieces fit, start with the pictures in [docs/DIAGRAMS.md](docs/DIAGRAMS.md).
+The four configurations are: row store, uncompressed columns, compressed columns with eager decompression, and
+compressed columns operating directly. All four must give the same answers.
 
 ## Who does what
 
-Each file has one owner, see [docs/OWNERSHIP.md](docs/OWNERSHIP.md).
-
-| Owner | Builds | Priority |
+| Who | Task | Status |
 |---|---|---|
-| Josshua | Bytes-read counter, scan, GROUP BY, row store, four configurations, data prep, benchmark driver, plots (done) | Must have |
-| Logan | Column file writer and reader, then the final documentation | Must have |
-| Cole | Dictionary encoder | Extra |
-| Ryan | Bit-vector encoder and filter | Extra |
+| Josshua | Everything above, then column files on disk (`Storage/ColumnWriter.cs`, `ColumnReader.cs`) | Done, files in progress |
+| Logan | The final report | To do |
+| Cole | Dictionary encoder (`Compression/DictionaryEncoder.cs`, `DictionaryBlock.cs`) | To do |
+| Ryan | Bit-vector encoder (`Compression/BitVector*.cs`, `BitstringPositionList.cs`, `Operators/BitVectorFilter.cs`) | To do |
 
-Everyone writes their own **summary** of the paper (report section 1). Josshua writes sections 2 to 5 from the work
-above, and Logan checks the final documentation. See [docs/REPORT_GUIDE.md](docs/REPORT_GUIDE.md).
-
-If an extra is not built, the report says so and compares only the schemes that exist.
-
-**Already done:** RLE and uncompressed encoders, sum and count, shared tests. Copy their style.
-
-**Which files you may edit:** [docs/OWNERSHIP.md](docs/OWNERSHIP.md). If you need a change in someone else's file,
-ask them in their issue.
-
-## How to work
-
-1. Pick your issue and make a branch: `git switch -c yourname/topic`
-2. Build it in small commits.
-3. Run `.\scripts\check.ps1` before you push. If the format step fails, run `dotnet format`.
-4. Open a pull request that says `Closes #issue-number`. Tests must pass and Josshua reviews and merges.
-5. Never commit data, CSVs or results.
+Everyone writes their own summary of the paper for report section 1. See [docs/REPORT_GUIDE.md](docs/REPORT_GUIDE.md).
 
 ## Run it
 
 ```powershell
 dotnet build
 dotnet test
-dotnet run -c Release --project src/ColumnStore.Bench -- demo    # try it on made-up trips
+dotnet run -c Release --project src/ColumnStore.Bench -- demo    # made-up trips
 ```
 
-Needs the .NET 8 SDK or newer.
+Needs the .NET 8 SDK or newer. To run on the real taxi data:
 
-## More
+```powershell
+python python/prep_taxi.py data/raw data/trips.csv               # needs pandas and pyarrow
+dotnet run -c Release --project src/ColumnStore.Bench -- trips data/trips.csv
+dotnet run -c Release --project src/ColumnStore.Bench -- sensitivity
+python python/plot_results.py                                    # five figures in results/figures
+```
+
+Data and results are never committed.
+
+## How the code fits together
+
+- Every column is an `int32`. Money is in cents, dates are days since 1970, categories are ids.
+- A column is cut into chunks. An **encoder** turns a chunk into bytes, and reads the bytes back as **blocks**.
+- A block says whether it is one value, sorted and contiguous. Operators use that to skip decompression.
+- Each operator has two modes: eager (decompress, then compute) and direct (use the block properties). Both must give
+  the same answer.
+
+## Adding an encoder (Cole and Ryan)
+
+1. Write the encoder and block in `src/ColumnStore.Core/Compression/`. `RleEncoder.cs` is the example to copy.
+2. In `tests/ColumnStore.Tests/` add `public sealed class XyzEncoderContractTests : EncoderContractTests` and return
+   your encoder from `CreateEncoder`. That runs the shared checks for free.
+3. Add tests for your own format and shortcuts. `RleEncoderTests.cs` shows how.
+4. Run `.\scripts\check.ps1`.
+
+These files are shared and change only if everyone agrees: `ICompressionBlock.cs`, `IColumnEncoder.cs`,
+`IPositionList.cs`, `ArrayPositionList.cs`, `IColumnWriter.cs`, `IColumnReader.cs`, `IQueryConfiguration.cs`.
+
+## How to work
+
+1. Make a branch: `git switch -c feature/topic`
+2. Build it in small commits.
+3. Run `.\scripts\check.ps1` before you push. It checks format, build, tests and coverage. If the format step fails,
+   run `dotnet format`.
+4. Open a pull request that says `Closes #issue-number`. Josshua reviews and merges.
+5. Never commit data, CSVs or results.
+
+## Docs
 
 | File | What it is for |
 |---|---|
-| [docs/DIAGRAMS.md](docs/DIAGRAMS.md) | How the system works, as pictures. Read first |
-| [docs/OWNERSHIP.md](docs/OWNERSHIP.md) | Who owns which files |
-| [docs/DEVELOPING.md](docs/DEVELOPING.md) | How the code fits together and how to add an encoder |
-| [docs/REPORT_GUIDE.md](docs/REPORT_GUIDE.md) | What goes in the report |
+| [docs/DIAGRAMS.md](docs/DIAGRAMS.md) | How the system works, as pictures |
+| [docs/REPORT_GUIDE.md](docs/REPORT_GUIDE.md) | What goes in the report, plus our results |
