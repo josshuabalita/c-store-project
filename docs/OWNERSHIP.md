@@ -2,9 +2,9 @@
 
 One task, one owner. If you need a change in a file someone else owns, ask in their issue instead of editing it.
 
-Updated Dec 3 because Ryan and Cole have not picked up their tasks. The tasks everything else depends on now sit with
-Logan and Josshua, and Logan's share is kept small so he can focus on the final documentation. The two encoders that
-matter least are kept as last-minute extras.
+Updated Dec 3 to fit the time left before the Dec 4 deadline. The tasks everything else depends on sit with Logan and
+Josshua, and Logan's share is kept small so he can focus on the final documentation. The two encoders that matter least
+are extras, open to Ryan and Cole.
 
 ## Must have (the system and Q1 to Q4 do not work without these)
 
@@ -23,15 +23,16 @@ If Logan's column writer and reader are not merged in time, Josshua builds a sim
 `IColumnWriter` and `IColumnReader` interfaces, for example one plain file per column. The benchmarks still run, and
 the report says storage was simplified. Switch only if the writer and reader have not arrived by the end of Dec 3.
 
-## Extras (only if time allows; Josshua, last minute)
+## Extras (open to Ryan and Cole)
 
-| Task | Files | Needed for |
-|---|---|---|
-| Dictionary encoder | `Compression/Dictionary*.cs` | Dictionary results and the PULocationID column |
-| Bit-vector encoder and filter | `Compression/BitVector*.cs`, `Compression/BitstringPositionList.cs`, `Operators/BitVectorFilter.cs` | Bit-vector results (the paper's 10x claim) |
+| Task | Owner | Files | Needed for |
+|---|---|---|---|
+| Dictionary encoder | Cole | `Compression/Dictionary*.cs` | Dictionary results and the PULocationID column |
+| Bit-vector encoder and filter | Ryan | `Compression/BitVector*.cs`, `Compression/BitstringPositionList.cs`, `Operators/BitVectorFilter.cs` | Bit-vector results (the paper's 10x claim) |
 
-If we skip an extra, the report says so and compares only the schemes we built (RLE and uncompressed). Ryan and Cole can
-still take these two if they come back. Tell Josshua in the issue first so no one builds the same thing twice.
+These are not needed for the system or Q1 to Q4 to work. Follow [DEVELOPING.md](DEVELOPING.md) and open a pull request
+by the end of Dec 3 so it can be included in the benchmarks. If an extra is not merged by then, it is not built, and the
+report says so and compares only the schemes we built (RLE and uncompressed).
 
 Tests belong to whoever owns the code they test.
 
