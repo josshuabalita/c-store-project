@@ -70,7 +70,8 @@ dotnet test
 dotnet run -c Release --project src/ColumnStore.Bench -- demo
 ```
 
-The demo uses made-up trips. For the real taxi data (needs python with pandas and pyarrow):
+The demo explains each step in plain words. It uses made-up trips by default. Add `--data data/trips.csv` to use a sample
+of the real taxi trips, and `--pause` to wait for Enter after each step, which is handy when presenting. For the real taxi data (needs python with pandas and pyarrow):
 
 ```powershell
 python python/prep_taxi.py data/raw data/trips.csv
