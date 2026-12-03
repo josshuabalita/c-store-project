@@ -35,6 +35,20 @@ The pictures in [docs/DIAGRAMS.md](docs/DIAGRAMS.md) show how a query runs. Look
 We compare four setups on the same data: a row store, plain columns, shrunk columns that are unpacked first (eager),
 and shrunk columns used as they are (direct). All four must give the same answers.
 
+## The four queries
+
+We run the same four questions on every setup.
+
+| Query | The question | What it shows |
+|---|---|---|
+| Q1 | For each payment type, how many trips and how much total fare? | Grouping on a column with long repeats (payment type), plus adding up a column with no repeats (fare) |
+| Q2 | How many trips did vendor 1 have in the first 30 days? | Two filters on columns with long repeats. It reads the least data of all four. |
+| Q3 | For payment type 1 trips with more than 2 passengers, what is the total tip and the trip count? | A mix of a repeating column (payment type) and columns without repeats (passengers, tip). The weakest case for compression. |
+| Q4 | For each pickup day, how much total distance? | Grouping on a column with long repeats (pickup day) and adding up distance |
+
+In database words these are `GROUP BY` with `COUNT` and `SUM` (Q1, Q4) and `WHERE` filters with a count or a sum
+(Q2, Q3). The code is in `src/ColumnStore.Core/Queries/`.
+
 ## Who does what
 
 | Who | Task | Status |
