@@ -49,16 +49,14 @@ We run the same four questions on every setup.
 In database words these are `GROUP BY` with `COUNT` and `SUM` (Q1, Q4) and `WHERE` filters with a count or a sum
 (Q2, Q3). The code is in `src/ColumnStore.Core/Queries/`.
 
-## Who does what
+## Who did what
 
-| Who | Task | Status |
-|---|---|---|
-| Josshua | Everything above, the cold-cache timings and the sorted vs random comparison | Done |
-| Logan | Column files on disk (`Storage/ColumnWriter.cs`, `ColumnReader.cs`) and the final report | Partially Done |
-| Cole | Dictionary encoder (`Compression/DictionaryEncoder.cs`, `DictionaryBlock.cs`) | To do |
-| Ryan | Bit-vector encoder (`Compression/BitVector*.cs`, `BitstringPositionList.cs`, `Operators/BitVectorFilter.cs`) | To do |
+| Who | Work |
+|---|---|
+| Josshua | The engine, benchmark, data scripts, plots, demo, cold-cache timings and the sorted vs random comparison |
+| Logan | Column files on disk and the final report |
 
-Everyone writes their own summary of the paper for the report. See [docs/REPORT_GUIDE.md](docs/REPORT_GUIDE.md).
+Dictionary and bit-vector encoding were in our proposal but are not built. The comparison is RLE against uncompressed.
 
 ## Run it
 
@@ -75,18 +73,20 @@ The demo explains each step in plain words. By default it uses made-up trips. Tw
 - `--data data/trips.csv` uses a sample of the real taxi trips.
 - `--pause` waits for Enter after each step, which is handy when presenting.
 
-To get the real taxi data and run the full benchmark (needs python with pandas and pyarrow):
+To run the full benchmark on the real data, download the 12 monthly yellow taxi Parquet files for 2024 from the NYC TLC
+trip record data into `data/raw`. Python needs pandas, pyarrow and matplotlib.
 
 ```powershell
+pip install pandas pyarrow matplotlib
 python python/prep_taxi.py data/raw data/trips.csv
 dotnet run -c Release --project src/ColumnStore.Bench -- trips data/trips.csv
-dotnet run -c Release --project src/ColumnStore.Bench -- sortorder data/trips.csv
+dotnet run -c Release --project src/ColumnStore.Bench -- sortorder data/trips.csv --rows 2000000
 dotnet run -c Release --project src/ColumnStore.Bench -- sensitivity
 python python/plot_results.py
 ```
 
-The data and results folders are not committed. The monthly files come from the NYC TLC trip record data (yellow
-taxi, 2024).
+The output goes to `results/`. The demo writes there too, so run it before the benchmark or give it `--out demo-results`.
+The data and results folders are not committed. The results we quote are in [docs/results/](docs/results).
 
 ## How the code fits
 
@@ -96,26 +96,11 @@ taxi, 2024).
   The operators use that to skip the unpacking.
 - Each operator has two modes. Eager unpacks, then works. Direct uses what the block knows. Both give the same answer.
 
-## Adding an encoder (Cole and Ryan)
+## Checks
 
-1. Write the encoder and block in `src/ColumnStore.Core/Compression/`. Copy `RleEncoder.cs`.
-2. In `tests/ColumnStore.Tests/` add a class like `XyzEncoderContractTests : EncoderContractTests` that returns your
-   encoder from `CreateEncoder`. That runs the shared checks.
-3. Add your own tests. `RleEncoderTests.cs` is an example.
-4. Run `.\scripts\check.ps1`.
-
-Don't change these files unless everyone agrees: `ICompressionBlock.cs`, `IColumnEncoder.cs`, `IPositionList.cs`,
-`ArrayPositionList.cs`, `IColumnWriter.cs`, `IColumnReader.cs`, `IQueryConfiguration.cs`.
-
-## How we work
-
-1. Make a branch: `git switch -c feature/topic`
-2. Commit in small pieces.
-3. Run `.\scripts\check.ps1` before you push. If the format check fails, run `dotnet format`.
-4. Open a pull request that says `Closes #issue-number`. Josshua reviews and merges.
-5. Don't commit data, CSVs or results.
+`.\scripts\check.ps1` runs the same format check, build, tests and coverage gate as CI.
 
 ## Docs
 
 - [docs/DIAGRAMS.md](docs/DIAGRAMS.md): pictures of how it works
-- [docs/REPORT_GUIDE.md](docs/REPORT_GUIDE.md): what goes in the report, and our results
+- [docs/RESULTS.md](docs/RESULTS.md): our results and figures

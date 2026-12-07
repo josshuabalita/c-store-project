@@ -2,10 +2,7 @@ using ColumnStore.Core.Compression;
 
 namespace ColumnStore.Core.Operators;
 
-/// <summary>
-/// COUNT and SUM per key. Eager decompresses first, direct uses block properties. Same answer.
-/// Blocks must be in position order and the key and value columns must cover the same rows.
-/// </summary>
+/// <summary>COUNT and SUM per key. Blocks must be in position order and cover the same rows.</summary>
 public static class GroupBy
 {
     public static SortedDictionary<int, long> CountEager(IEnumerable<ICompressionBlock> keys)

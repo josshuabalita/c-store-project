@@ -3,10 +3,7 @@ using ColumnStore.Core.Compression;
 
 namespace ColumnStore.Core.Storage;
 
-/// <summary>
-/// Writes one column to one file. Layout: encoding kind, row count, chunk size and chunk count (4 bytes each), then the
-/// length of every chunk (4 bytes each), then the encoded chunks one after another.
-/// </summary>
+/// <summary>One column per file: kind, row count, chunk size, chunk count, chunk lengths, chunks.</summary>
 public sealed class ColumnWriter : IColumnWriter
 {
     internal const int HeaderBytes = 16;

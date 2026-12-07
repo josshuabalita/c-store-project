@@ -2,7 +2,7 @@ using ColumnStore.Core.Queries;
 
 namespace ColumnStore.Tests;
 
-/// <summary>Small made-up trips. Sorted by vendor, payment type and day, like the real data will be.</summary>
+/// <summary>Small made-up trips. Sorted by vendor, payment type and day, like the real data.</summary>
 public static class TestTrips
 {
     public static TripData Make(int rows, int seed = 1)

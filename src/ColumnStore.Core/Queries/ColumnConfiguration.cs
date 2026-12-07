@@ -4,10 +4,7 @@ using ColumnStore.Core.Storage;
 
 namespace ColumnStore.Core.Queries;
 
-/// <summary>
-/// Configurations 2, 3 and 4. Each column is written to its own file, and a query opens only the files it needs.
-/// BytesRead counts the bytes actually read from those files.
-/// </summary>
+/// <summary>Configurations 2 to 4. One file per column, and a query opens only the files it needs.</summary>
 public sealed class ColumnConfiguration : IQueryConfiguration
 {
     public const int DefaultChunkRows = 65_536;

@@ -3,10 +3,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace ColumnStore.Core.Storage;
 
-/// <summary>
-/// A read-only file stream that skips the Windows file cache, so every read goes to the disk. Used for cold-cache
-/// timings. Windows only, because it needs sector-aligned reads.
-/// </summary>
+/// <summary>Read-only stream that skips the Windows file cache, for cold timings.</summary>
 public sealed class UncachedFileStream : Stream
 {
     private const int Sector = 4096;

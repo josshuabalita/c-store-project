@@ -1,9 +1,6 @@
 namespace ColumnStore.Core.Queries;
 
-/// <summary>
-/// One of the four configurations being compared (row store, plain columns, compressed eager, compressed direct).
-/// All four must return identical answers. Money is in cents, distance in hundredths of a mile, dates are day numbers.
-/// </summary>
+/// <summary>One of the four configurations. Money is in cents, distance in hundredths of a mile.</summary>
 public interface IQueryConfiguration
 {
     string Name { get; }

@@ -46,4 +46,4 @@ how many bytes it read. At the end it checks that all four setups agree before s
 ## See also
 
 - [README](../README.md) for what is built and how to run it
-- [REPORT_GUIDE.md](REPORT_GUIDE.md) for the report and our results
+- [RESULTS.md](RESULTS.md) for our results

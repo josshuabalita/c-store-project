@@ -3,10 +3,7 @@ using ColumnStore.Core.Compression;
 
 namespace ColumnStore.Core.Storage;
 
-/// <summary>
-/// Reads a column file written by <see cref="ColumnWriter"/>. Opening it reads the header and chunk lengths, and
-/// <see cref="ReadBlocks"/> then reads one chunk at a time. BytesRead counts every byte taken from the file.
-/// </summary>
+/// <summary>Reads a file written by <see cref="ColumnWriter"/>, one chunk at a time.</summary>
 public sealed class ColumnReader : IColumnReader
 {
     private readonly CountingStream _file;

@@ -1,18 +1,4 @@
-# Report guide
-
-The report is 4 to 5 pages.
-
-Write about what we actually built. The [README](../README.md) says what is done. If dictionary or bit-vector is not
-built, say so, and compare only RLE and uncompressed against the row store.
-
-| # | Section | Pages | Content |
-|---|---|---|---|
-| 1 | Summary | 0.5 | In your own words: row vs column store, compression, running queries on compressed data, block properties |
-| 2 | Implementation | 1.25 | File format, encoders, filters, GROUP BY, row store, benchmark, and the pictures from [DIAGRAMS.md](DIAGRAMS.md) |
-| 3 | Evaluation strategy | 0.5 | Four configurations, Q1-Q4, metrics, dataset, cold vs warm cache |
-| 4 | Results and analysis | 1.5 | Figures, and a comparison with the paper's numbers |
-| 5 | Conclusions | 0.5 | What held up, what didn't, and why |
-| 6 | Code | - | The repo. Build and run steps are in the README |
+# Results
 
 ## Figures
 
@@ -47,8 +33,7 @@ The six figures from the real run (36,072,396 trips). The PNG files are in [resu
 This is what the class demo shows. Run `dotnet run -c Release --project src/ColumnStore.Bench -- demo --data data/trips.csv --pause`
 (steps are in the [README](../README.md)). The pictures below are the terminal output from that command, drawn as
 images. They are not screen captures. The demo uses a 1,000,000-trip sample, so its numbers are smaller than the full
-36M run in the figures above. Use these for the demo slide and the full-run figures for the results section.
-
+36M run in the figures above. 
 **Step 1. The trips.** The first five rows of the real data, sorted by vendor, payment type and day.
 
 ![Demo step 1](images/demo-step-1.png)
@@ -73,14 +58,6 @@ images. They are not screen captures. The demo uses a 1,000,000-trip sample, so 
 
 ![Demo step 6](images/demo-step-6.png)
 
-## Things to state
-
-- Row count, months loaded, cleaning rules.
-- CPU, RAM, disk, OS, .NET version.
-- Time is the median of 5 runs. Say how the cold cache was made.
-- That all four configurations gave identical answers.
-- Anything that disagrees with the paper, with an explanation. That is a good result too.
-
 ## The four queries
 
 Same four questions on every setup. Money is in cents and distance is in hundredths of a mile.
@@ -104,7 +81,7 @@ wins under about 50 distinct values.
 
 ## Our results
 
-Use these for sections 3 and 4. The csv files are in [results](results) and the figures are in
+The csv files are in [results](results) and the figures are in
 [results/figures](results/figures).
 
 **Setup**
@@ -174,12 +151,12 @@ identical answers.
 
 Sorting is what makes RLE work. With random order each run is about one row, so RLE is bigger than the plain column.
 
-**Things to say plainly**
+**Limits and caveats**
 
 - Direct beats eager by 1.5x to 17x. The paper reports about 3.3x for RLE. Ours is bigger on Q4 because our eager
   baseline is slow, since it decompresses everything into arrays.
 - Plain columns are slower than the row store on Q1 to Q3 and faster on Q4. Our GROUP BY handles blocks without runs
-  one row at a time, so don't claim columns beat rows on time. The clear win is bytes read and compression.
+  one row at a time, so columns do not simply beat rows on time. The clear win is bytes read and compression.
 - Compressed direct beats the row store on Q1, Q2 and Q4 by 6x to 19x, but not on Q3 (333 ms against 261 ms).
   Q3 reads the tip column, which has no runs, so direct only gains 1.5x over eager.
 - Cold runs are about 1.1x to 1.7x slower than warm runs. The gap is small because the disk is a fast SSD.
@@ -188,12 +165,6 @@ Sorting is what makes RLE work. With random order each run is about one row, so 
 - Only RLE and uncompressed are built. Dictionary and bit-vector are in the proposal but not delivered, so figure 5
   shows no distinct-value effect.
 
-## Who writes what
-
-- Logan writes the final report.
-- Everyone sends Logan their own section 1, a summary of the paper in their own words.
-- Josshua answers questions about the code and the results.
-
 ## See also
 
-- [README](../README.md) for status, run steps and a short "How the code fits together" for section 2.
+- [README](../README.md) for status, run steps and how the code fits.

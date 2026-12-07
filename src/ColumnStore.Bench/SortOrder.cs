@@ -3,10 +3,7 @@ using ColumnStore.Core.Queries;
 
 namespace ColumnStore.Bench;
 
-/// <summary>
-/// Compares the same trips stored sorted (by vendor, payment type, pickup day) and in random order.
-/// Run-length encoding only helps when equal values sit next to each other.
-/// </summary>
+/// <summary>Compares the same trips stored sorted and in random order.</summary>
 public static class SortOrder
 {
     public const string QueryHeader = "ordering,configuration,query,bytes_read,median_ms";

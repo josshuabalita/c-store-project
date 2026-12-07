@@ -2,10 +2,7 @@ using ColumnStore.Core.Queries;
 
 namespace ColumnStore.Bench;
 
-/// <summary>
-/// The narrated demo. It walks through the whole project in plain steps: the trips, the files, the four questions asked
-/// four ways, the answers, and what sorting does. It also writes the same CSV files as the other commands.
-/// </summary>
+/// <summary>The narrated demo, which also writes the same CSV files as the other commands.</summary>
 public static class Demo
 {
     private const int Steps = 6;
